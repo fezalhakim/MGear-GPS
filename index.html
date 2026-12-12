@@ -142,6 +142,30 @@
    </div>
 
    <div class="view" data-view="settings" hidden>
+    <section class="card" id="cloudCard">
+      <h2 data-i18n="cl.title">Simpanan online</h2>
+      <div id="clOff" hidden>
+        <p class="note" data-i18n="cl.why"></p>
+        <button id="clGoogle" class="primary wide" data-i18n="cl.google">Log masuk dengan Google</button>
+        <div class="clOr" data-i18n="cl.or">atau guna e-mel</div>
+        <div class="fields">
+          <input id="clEmail" type="email" autocomplete="email" data-i18n-ph="cl.email" placeholder="E-mel">
+          <input id="clPw" type="password" autocomplete="current-password" data-i18n-ph="cl.pw" placeholder="Kata laluan (min. 6)">
+        </div>
+        <div class="row2"><button id="clLogin" class="ghost" data-i18n="cl.login">Log masuk</button><button id="clSignup" class="ghost" data-i18n="cl.signup">Daftar akaun baru</button></div>
+        <button id="clForgot" class="linkBtn" data-i18n="cl.forgot">Lupa kata laluan?</button>
+      </div>
+      <div id="clOn" hidden>
+        <p class="clUser">☁️ <b id="clWho"></b></p>
+        <p class="note" id="clStat"></p>
+        <div class="row2"><button id="clSync" class="ghost" data-i18n="cl.syncNow">Segerak sekarang</button><button id="clOut" class="ghost danger" data-i18n="cl.logout">Log keluar</button></div>
+      </div>
+      <p class="note" id="clNotReady" hidden data-i18n="cl.notReady"></p>
+      <h3 class="clSub" data-i18n="bk.title">Fail sandaran</h3>
+      <p class="note" data-i18n="bk.hint"></p>
+      <div class="row2"><button id="bkSave" class="ghost" data-i18n="bk.save">Simpan sandaran</button><button id="bkLoad" class="ghost" data-i18n="bk.load">Pulihkan sandaran</button></div>
+      <input id="bkFile" type="file" accept=".json,application/json" hidden>
+    </section>
     <section class="card">
       <h2 data-i18n="set.shown">Keputusan dipaparkan</h2>
       <p class="note" data-i18n="set.shownHint"></p>

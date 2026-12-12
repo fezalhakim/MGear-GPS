@@ -10,6 +10,8 @@ import { ocrImage, parseReportText } from './ocrimport.js';
 import { digitizeChart } from './chartdigitize.js';
 import { t, metric, setLang, getLang, locale, applyStatic, detectLang, LANGS } from './i18n.js';
 import { packSamples, analyze, unpackSamples, recompute } from './analysis.js';
+import { ensureIds, mergeRuns } from './sync.js';
+import * as cloud from './cloud.js';
 import { PerfTimer, speedTargets, rollingTargets, brakeTargets, setCustomSpeed, speedKey, validSpeed, makeDistTargets, customKey, isDistKey, UNIT_M } from './perf.js';
 
 const $ = id => document.getElementById(id);
@@ -420,7 +422,7 @@ function renderLockSplits() {
 // ---------- Sejarah ----------
 function saveRun(run) {
   run.no = history.reduce((m, h) => Math.max(m, h.no || 0), 0) + 1;
-  history.unshift(run); history = history.slice(0, 200);
+  history.unshift(run); history = history.slice(0, 1000);
   // simpan data mentah (graf & analisis) untuk 60 larian terkini sahaja supaya storan tidak penuh
   history.forEach((h, i) => { if (i >= 60) delete h.raw; });
   // larian baru jadi B, larian sebelumnya jadi A
@@ -428,7 +430,9 @@ function saveRun(run) {
   persist(); renderHistory();
   return run;
 }
-function persist() {
+function persist(syncMs = 4000) { persistLocal(); scheduleSync(syncMs); }
+function persistLocal() {
+  ensureIds(history);
   try { localStorage.setItem(HKEY, JSON.stringify(history)); } catch {
     // storan penuh: buang data mentah larian lama dan cuba lagi
     for (let i = history.length - 1; i > 5; i--) delete history[i].raw;
@@ -688,8 +692,8 @@ $('history').addEventListener('click', e => {
 });
 $('clearHist').addEventListener('click', () => {
   if (!history.length || !confirm(t('confirm.clear'))) return;
-  const old = history; history = []; persist(); renderHistory();
-  toast(t('deletedAll'), t('undo'), () => { history = old; persist(); renderHistory(); });
+  const old = history; tombAdd(old.map(h => h.id)); history = []; persist(9000); renderHistory();
+  toast(t('deletedAll'), t('undo'), () => { history = old; revive(old.map(h => h.id)); persist(); renderHistory(); });
 });
 $('exportCsv').addEventListener('click', () => {
   const rows = [['run', 'date', 'device', 'rollout', 'max_kmh', ...ALL.map(k => metric(k) + '_s')]];
@@ -724,9 +728,93 @@ function toast(msg, actionLabel, action) {
 
 function removeRun(no) {
   const i = history.findIndex(h => h.no === no); if (i < 0) return;
-  const [run] = history.splice(i, 1); persist(); renderHistory();
-  toast(t('deleted', { no }), t('undo'), () => { history.splice(i, 0, run); persist(); renderHistory(); });
+  const [run] = history.splice(i, 1); tombAdd([run.id]); persist(9000); renderHistory();
+  toast(t('deleted', { no }), t('undo'), () => { history.splice(i, 0, run); revive([run.id]); persist(); renderHistory(); });
 }
+
+// ---------- Simpanan online (segerak antara telefon) & fail sandaran ----------
+const TKEY = 'pgear.deleted.v1', CKEY = 'pgear.cloud.v1';
+let tomb = store.get(TKEY, []), cUser = null, syncing = false, syncAgain = false, syncT = null;
+const revived = new Set();
+function tombAdd(ids) { tomb = [...new Set([...tomb, ...ids.filter(Boolean)])].slice(-2000); store.set(TKEY, tomb); }
+function revive(ids) { const s = new Set(ids); tomb = tomb.filter(i => !s.has(i)); store.set(TKEY, tomb); ids.forEach(i => revived.add(i)); }
+function cloudMeta(patch) { const m = { ...store.get(CKEY, {}), ...patch }; if (patch) store.set(CKEY, m); return m; }
+function scheduleSync(ms = 4000) { if (!cUser) return; clearTimeout(syncT); syncT = setTimeout(syncNow, ms); }
+function cloudMsg(e) { const k = cloud.cloudError(e); return t('cl.e.' + k, { msg: e?.code || e?.message || '' }); }
+function setStat(msg) { $('clStat').textContent = msg; }
+async function syncNow() {
+  if (!cUser) return;
+  if (syncing) { syncAgain = true; return; }
+  if (!navigator.onLine) { setStat(t('cl.offline')); return; }
+  syncing = true; setStat(t('cl.syncing'));
+  try {
+    ensureIds(history);
+    const remote = (await cloud.pullRuns(cUser.uid)).filter(r => !revived.has(r.id)); // larian yang dipulihkan (Buat asal) dimuat naik semula
+    const m = mergeRuns(history, remote, tomb);
+    if (m.upload.length || m.del.length) await cloud.pushChanges(cUser.uid, m.upload, m.del);
+    revived.clear();
+    history = m.history; persistLocal();
+    if (m.added || m.removed) renderHistory();
+    cloudMeta({ at: Date.now(), n: remote.filter(r => !r.deleted).length + m.upload.length - m.del.length });
+    syncing = false; renderCloud();
+    if (m.added) toast(t('cl.got', { n: m.added }));
+  } catch (e) { setStat(cloudMsg(e)); }
+  syncing = false;
+  if (syncAgain) { syncAgain = false; scheduleSync(500); }
+}
+function renderCloud() {
+  const ready = cloud.cloudReady();
+  $('clNotReady').hidden = ready; $('clOff').hidden = !ready || !!cUser; $('clOn').hidden = !ready || !cUser;
+  if (!cUser) return;
+  $('clWho').textContent = cUser.email;
+  const m = cloudMeta();
+  if (!syncing) setStat(m.at ? t('cl.synced', { time: new Date(m.at).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' }), n: m.n ?? 0 }) : t('cl.never'));
+}
+let cloudStarted = false;
+async function startCloud() {
+  if (cloudStarted || !cloud.cloudReady()) return; cloudStarted = true;
+  try {
+    await cloud.watchUser(u => {
+      const was = cUser?.uid; cUser = u; cloudMeta({ signed: !!u });
+      renderCloud();
+      if (u && u.uid !== was) syncNow();
+    });
+  } catch (e) { cloudStarted = false; if (cloudMeta().signed) { $('clOff').hidden = true; $('clOn').hidden = false; $('clWho').textContent = '—'; setStat(cloudMsg(e)); } }
+}
+async function cloudAct(btn, fn) {
+  btn.disabled = true;
+  try { await startCloud(); await fn(); } catch (e) { toast(cloudMsg(e)); }
+  btn.disabled = false;
+}
+$('clGoogle').addEventListener('click', e => cloudAct(e.currentTarget, async () => { await cloud.signInGoogle(); toast(t('cl.loggedIn')); }));
+function emailPw() { const em = $('clEmail').value.trim(), pw = $('clPw').value; if (!em || !pw) { toast(t('cl.needEmail')); return null; } return [em, pw]; }
+$('clLogin').addEventListener('click', e => { const v = emailPw(); if (v) cloudAct(e.currentTarget, async () => { await cloud.signInEmail(...v, false); $('clPw').value = ''; toast(t('cl.loggedIn')); }); });
+$('clSignup').addEventListener('click', e => { const v = emailPw(); if (v) cloudAct(e.currentTarget, async () => { await cloud.signInEmail(...v, true); $('clPw').value = ''; toast(t('cl.loggedIn')); }); });
+$('clForgot').addEventListener('click', e => { const em = $('clEmail').value.trim(); if (!em) return toast(t('cl.e.email')); cloudAct(e.currentTarget, async () => { await cloud.resetPassword(em); toast(t('cl.resetSent')); }); });
+$('clSync').addEventListener('click', () => syncNow());
+$('clOut').addEventListener('click', e => { if (confirm(t('cl.confirmOut'))) cloudAct(e.currentTarget, async () => { await cloud.signOutCloud(); cloudMeta({ at: 0, n: 0, signed: false }); }); });
+window.addEventListener('online', () => scheduleSync(1500));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleSync(2000); });
+
+$('bkSave').addEventListener('click', () => {
+  ensureIds(history);
+  const data = { mgearBackup: 1, version: APP_VERSION, at: Date.now(), runs: history };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  a.download = `mgear-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('bkLoad').addEventListener('click', () => $('bkFile').click());
+$('bkFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  let data = null; try { data = JSON.parse(await file.text()); } catch {}
+  if (!data?.mgearBackup || !Array.isArray(data.runs)) return toast(t('bk.bad'));
+  const runs = data.runs.filter(r => r && r.at && r.results);
+  ensureIds(runs);
+  const m = mergeRuns(history, runs.map(r => ({ id: r.id, run: r })), tomb);
+  history = m.history; persist(); renderHistory();
+  toast(t('bk.done', { n: m.added }));
+});
 
 // ---------- Navigasi tab ----------
 let newRuns = 0;
@@ -819,8 +907,11 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pgear:lang', updateAwake);
 
 // ---------- Kemas kini app ----------
-const APP_VERSION = '57';
+const APP_VERSION = '58';
 $('appVer').textContent = 'v' + APP_VERSION;
+if (ensureIds(history)) persistLocal();
+renderCloud();
+if (cloudMeta().signed) startCloud();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const hadController = !!navigator.serviceWorker.controller;   // lawatan pertama: tiada notis
   navigator.serviceWorker.register('sw.js').then(reg => {

@@ -424,3 +424,13 @@ main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .dots i.on { width: 22px; background: var(--red); }
 .toast { display: flex; align-items: center; gap: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); }
 .toast button { background: none; border: 0; color: var(--blue); font-weight: 700; padding: 0; font-size: 14px; }
+
+/* ---- Simpanan online & sandaran ---- */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.row2 button { width: 100%; }
+.clOr { text-align: center; color: var(--mute); font-size: 12px; margin: 12px 0 8px; }
+.clUser { margin: 4px 0; font-size: 15px; word-break: break-all; }
+.clSub { font-size: 14px; margin: 18px 0 4px; padding-top: 14px; border-top: 1px solid #262b33; }
+.linkBtn { background: none; border: 0; color: var(--blue); font-size: 13px; padding: 8px 0 0; }
+#cloudCard input[type=email], #cloudCard input[type=password] { width: 100%; box-sizing: border-box; }
+#clGoogle { width: 100%; display: block; }
