@@ -18,7 +18,6 @@ async function load() {
 }
 
 export async function watchUser(cb) { const f = await load(); f.auth.onAuthStateChanged(f.au, u => cb(u ? { uid: u.uid, email: u.email || u.displayName || '' } : null)); }
-export async function signInGoogle() { const f = await load(); await f.auth.signInWithPopup(f.au, new f.auth.GoogleAuthProvider()); }
 export async function signInEmail(email, pw, create) {
   const f = await load();
   await (create ? f.auth.createUserWithEmailAndPassword : f.auth.signInWithEmailAndPassword)(f.au, email, pw);

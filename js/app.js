@@ -786,7 +786,6 @@ async function cloudAct(btn, fn) {
   try { await startCloud(); await fn(); } catch (e) { toast(cloudMsg(e)); }
   btn.disabled = false;
 }
-$('clGoogle').addEventListener('click', e => cloudAct(e.currentTarget, async () => { await cloud.signInGoogle(); toast(t('cl.loggedIn')); }));
 function emailPw() { const em = $('clEmail').value.trim(), pw = $('clPw').value; if (!em || !pw) { toast(t('cl.needEmail')); return null; } return [em, pw]; }
 $('clLogin').addEventListener('click', e => { const v = emailPw(); if (v) cloudAct(e.currentTarget, async () => { await cloud.signInEmail(...v, false); $('clPw').value = ''; toast(t('cl.loggedIn')); }); });
 $('clSignup').addEventListener('click', e => { const v = emailPw(); if (v) cloudAct(e.currentTarget, async () => { await cloud.signInEmail(...v, true); $('clPw').value = ''; toast(t('cl.loggedIn')); }); });
@@ -907,7 +906,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pgear:lang', updateAwake);
 
 // ---------- Kemas kini app ----------
-const APP_VERSION = '58';
+const APP_VERSION = '59';
 $('appVer').textContent = 'v' + APP_VERSION;
 if (ensureIds(history)) persistLocal();
 renderCloud();

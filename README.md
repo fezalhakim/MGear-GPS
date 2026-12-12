@@ -5,7 +5,7 @@ Performance meter untuk RaceBox & Dragy — www.mbperformance.com.my
 Aplikasi web progresif (PWA) untuk mengukur prestasi kenderaan menggunakan GPS **RaceBox** atau **Dragy** melalui Bluetooth (Web Bluetooth). Boleh dipasang ke skrin utama telefon dan berfungsi luar talian.
 
 ## Ciri-ciri
-- **Simpanan online:** log masuk (Google atau e-mel) untuk segerak larian antara telefon. Perlukan projek Firebase: isi `js/cloud-config.js` dan guna peraturan dalam `firestore.rules`.
+- **Simpanan online:** log masuk dengan e-mel untuk segerak larian antara telefon. Perlukan projek Firebase: isi `js/cloud-config.js` dan guna peraturan dalam `firestore.rules`.
 - **Fail sandaran (.json):** simpan & pulihkan semua larian termasuk graf, tanpa akaun.
 - **Import data Dragy / CSV** (Sejarah → Import): isi `templates/mgear-import-template.csv` (atau muat turun dari app) dengan keputusan Dragy, kemudian import. Larian ditanda "Import" dan muncul dalam Sejarah, Ikut metrik, Banding & Butiran. Fail eksport MGear juga boleh diimport; larian berganda dilangkau.
 - **Import dari screenshot** (Sejarah → Import → 📷): MGear membaca screenshot laporan Dragy dengan OCR dalam pelayar (60ft, 330ft, 1/8 mile + trap, 0-100, suhu, DA, cerun, peranti), kemudian pengguna semak & simpan. Perlu internet kali pertama untuk memuat pembaca teks. **Graf dalam screenshot juga dibaca semula** (kelajuan, G, ketinggian) dan ditala dengan nilai jadual (60ft, 330ft, 1/8 + trap), jadi larian import ada graf penuh, metrik tambahan (0-60, 0-100, 100ft…) dan pengesanan tukar gear. Data Dragy dianggap **1ft rollout** (NHRA), sama seperti lalai MGear, supaya perbandingan adil.
