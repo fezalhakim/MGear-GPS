@@ -908,7 +908,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pgear:lang', updateAwake);
 
 // ---------- Kemas kini app ----------
-const APP_VERSION = '60';
+const APP_VERSION = '61';
 $('appVer').textContent = 'v' + APP_VERSION;
 if (ensureIds(history)) persistLocal();
 renderCloud();
