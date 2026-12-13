@@ -513,3 +513,31 @@ body:not(.basic) .basicOnly { display: none !important; }
 .shTog { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 8px; font-size: 14px; color: #c3cad3; cursor: pointer; }
 .shTog input { width: 18px; height: 18px; accent-color: #c58bff; }
 .shTog span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 6px; }
+
+/* ---- Skrin Ukur: widget ikut tetapan & senarai keputusan ala Dragy ---- */
+.lwOff { display: none !important; }
+.results { display: block; }
+.rItem { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid #222831; }
+.rItem:last-child { border-bottom: 0; }
+.rItem svg { width: 26px; height: 26px; color: var(--blue); flex: none; }
+.rItem .rn { flex: 1; font-size: 16px; color: #c3cad3; }
+.rItem .rt { font-variant-numeric: tabular-nums; color: var(--mute); font-size: 13px; white-space: nowrap; }
+.rItem .rt b { font-size: 22px; color: #6b7480; margin-right: 2px; }
+.rItem.hit .rt b { color: var(--text); }
+.rItem .rt em { font-style: normal; display: block; text-align: right; font-size: 12px; color: var(--mute); }
+.rItem.hit .rn { color: var(--text); font-weight: 600; }
+.rItem .cdStar { font-style: normal; }
+
+/* ---- Skrin Ukur: widget ikut tetapan & senarai keputusan ala Dragy ---- */
+.lwOff { display: none !important; }
+.results { display: block; }
+.rItem { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid #222831; }
+.rItem:last-child { border-bottom: 0; }
+.rItem svg { width: 26px; height: 26px; color: var(--blue); flex: none; }
+.rItem .rn { flex: 1; font-size: 16px; color: #c3cad3; }
+.rItem .rt { font-variant-numeric: tabular-nums; color: var(--mute); font-size: 13px; white-space: nowrap; }
+.rItem .rt b { font-size: 22px; color: #6b7480; margin-right: 2px; }
+.rItem.hit .rt b { color: var(--text); }
+.rItem .rt em { font-style: normal; display: block; text-align: right; font-size: 12px; color: var(--mute); }
+.rItem.hit .rn { color: var(--text); font-weight: 600; }
+.rItem .cdStar { font-style: normal; }

@@ -93,6 +93,23 @@ function renderShown() {
   $('cdSlot').appendChild(cd); $('csSlot').appendChild(cs);
 }
 
+// ---------- Paparan skrin Ukur: hanya yang ditick (ala Dragy) ----------
+const LIVE_W = ['top', 'steps', 'runline', 'stats', 'gmeter', 'chart'];
+const LIVE0 = { top: true, steps: true, runline: true, stats: false, gmeter: false, chart: false };
+const liveOn = k => (settings.live || LIVE0)[k] ?? LIVE0[k];
+function applyLive() {
+  LIVE_W.forEach(k => document.querySelectorAll('.lw-' + k).forEach(el => el.classList.toggle('lwOff', !liveOn(k))));
+  document.querySelector('#livePanel .viz')?.classList.toggle('lwOff', !liveOn('gmeter') && !liveOn('chart'));
+}
+function renderLive() {
+  $('liveList').innerHTML = LIVE_W.map(k => `<label class="shownRow"><span>${t('lw.' + k)}</span><input type="checkbox" data-live="${k}" ${liveOn(k) ? 'checked' : ''}></label>`).join('');
+}
+$('liveList').addEventListener('change', e => {
+  const k = e.target.dataset.live; if (!k) return;
+  settings.live = { ...LIVE0, ...(settings.live || {}), [k]: e.target.checked }; store.set(SKEY, settings);
+  applyLive();
+});
+
 // ---------- Kelajuan tersuai ----------
 function renderCustomSpeed() {
   $('csList').innerHTML = settings.customSpeed.map((c, i) =>
@@ -125,7 +142,7 @@ $('shownList').addEventListener('change', e => {
   settings.shown = ALL.filter(x => sh.has(x)); store.set(SKEY, settings);
   renderResults(); renderHistory();
 });
-document.addEventListener('pgear:lang', () => { renderShown(); renderLockSplits(); });
+document.addEventListener('pgear:lang', () => { renderShown(); renderLive(); renderLockSplits(); });
 
 // ---------- Jarak tersuai ----------
 function renderCustom() {
@@ -402,8 +419,10 @@ function renderResults() {
   const ck = customKeys();
   // tunjuk metrik utama + jarak tersuai; yang lain hanya bila dicapai
   const sh = shownKeys();
-  $('results').innerHTML = ALL.filter(k => sh.includes(k)).map(k =>
-    `<div class="res ${current[k] ? 'hit' : ''} ${ck.includes(k) ? 'custom' : ''}"><small>${metric(k)}${isDistKey(k) ? '' : ' ' + t('kmh')}</small>${fmt(k, current[k])}</div>`).join('');
+  // senarai ala Dragy: hanya metrik yang ditick di Tetapan
+  $('results').innerHTML = ALL.filter(k => sh.includes(k)).map(k => { const r = current[k];
+    return `<div class="rItem ${r ? 'hit' : ''}">${isDistKey(k) ? ICON_DIST : ICON_SPEED}<span class="rn">${metric(k)}${isDistKey(k) ? '' : ' ' + t('kmh')}${ck.includes(k) ? ' <i class="cdStar">★</i>' : ''}</span>
+      <span class="rt"><b>${r ? r.time.toFixed(3) : '-.---'}</b>${r ? 's' : ''}${r?.trap != null ? `<em>@${r.trap.toFixed(1)}</em>` : ''}</span></div>`; }).join('');
   renderLockSplits();
 }
 // Skrin kunci: masa 60ft, 330ft & 1/8 batu (660ft, 201.168 m)
@@ -1000,7 +1019,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pgear:lang', updateAwake);
 
 // ---------- Kemas kini app ----------
-const APP_VERSION = '71';
+const APP_VERSION = '72';
 $('appVer').textContent = 'v' + APP_VERSION;
 // ---------- Mod Basic / Pro ----------
 function applyMode() {
@@ -1046,7 +1065,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   if (changed) persist();
 }
 
-rebuildKeys(); renderCustom(); renderCustomSpeed(); renderShown(); renderLockPick(); renderResults(); renderHistory();
+rebuildKeys(); renderCustom(); renderCustomSpeed(); renderShown(); renderLive(); applyLive(); renderLockPick(); renderResults(); renderHistory();
 if (!settings.onboarded) openOnb();
 
 // pulihkan laju maks & sambungan selepas refresh

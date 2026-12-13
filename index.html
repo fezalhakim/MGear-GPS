@@ -77,30 +77,30 @@
         <div id="speed" class="speed">0</div>
         <div class="unit" data-i18n="kmh">km/j</div>
       </div>
-      <div class="maxBox" id="maxBox">
+      <div class="maxBox lw-top" id="maxBox">
         <div>
           <small data-i18n="live.top">Laju maks</small>
           <div class="maxVal"><b id="topSpeed">0.0</b><span data-i18n="kmh">km/j</span></div>
         </div>
         <button id="resetMax" class="ghost" data-i18n="btn.reset">Set semula</button>
       </div>
-      <div class="pro"><div id="awake" class="awake" hidden></div></div>
-      <div class="steps" id="steps">
+      <div class="pro lw-steps"><div id="awake" class="awake" hidden></div></div>
+      <div class="lw-steps"><div class="steps" id="steps">
         <span id="stepConn" class="ok"><i></i><em data-i18n="step.conn">Bersambung</em></span>
         <span id="stepGps"><i></i><em data-i18n="step.gps">GPS kuat</em></span>
         <span id="stepStop"><i></i><em data-i18n="step.stop">Berhenti</em></span>
       </div>
-      <div id="runState" class="state wait" data-i18n="state.wait">Tunggu kenderaan berhenti</div>
-      <div class="runline"><span><span data-i18n="live.time">Masa</span> <b id="elapsed">0.00</b> s</span><span><span data-i18n="live.dist">Jarak</span> <b id="dist">0</b> m</span></div>
-      <div class="stats">
+      <div id="runState" class="state wait" data-i18n="state.wait">Tunggu kenderaan berhenti</div></div>
+      <div class="runline lw-runline"><span><span data-i18n="live.time">Masa</span> <b id="elapsed">0.00</b> s</span><span><span data-i18n="live.dist">Jarak</span> <b id="dist">0</b> m</span></div>
+      <div class="stats lw-stats">
         <div><small data-i18n="st.sats">Satelit</small><b id="sats">-</b></div>
         <div><small data-i18n="st.fix">Fix</small><b id="fix">-</b></div>
         <div><small data-i18n="st.rate">Kadar</small><b id="hz">-</b></div>
         <div><small data-i18n="st.bat">Bateri</small><b id="bat">-</b></div>
       </div>
-      <div class="viz pro">
-        <canvas id="gmeter" width="300" height="300" aria-label="G-meter"></canvas>
-        <canvas id="chart" width="600" height="300" aria-label="Graf kelajuan"></canvas>
+      <div class="viz">
+        <canvas id="gmeter" class="lw-gmeter" width="300" height="300" aria-label="G-meter"></canvas>
+        <canvas id="chart" class="lw-chart" width="600" height="300" aria-label="Graf kelajuan"></canvas>
       </div>
     </section>
 
@@ -188,7 +188,10 @@
       <input id="bkFile" type="file" accept=".json,application/json" hidden>
     </section>
     <section class="card">
-      <h2 data-i18n="set.shown">Keputusan dipaparkan</h2>
+      <h2 data-i18n="set.live">Paparan skrin Ukur</h2>
+      <p class="note" data-i18n="set.liveHint"></p>
+      <div id="liveList" class="shownList"></div>
+      <h2 data-i18n="set.shown" style="margin-top:18px">Keputusan dipaparkan</h2>
       <p class="note" data-i18n="set.shownHint"></p>
       <div id="shownList" class="shownList"></div>
     </section>
