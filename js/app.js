@@ -790,6 +790,8 @@ function emailPw() { const em = $('clEmail').value.trim(), pw = $('clPw').value;
 $('clLogin').addEventListener('click', e => { const v = emailPw(); if (v) cloudAct(e.currentTarget, async () => { await cloud.signInEmail(...v, false); $('clPw').value = ''; toast(t('cl.loggedIn')); }); });
 $('clSignup').addEventListener('click', e => { const v = emailPw(); if (v) cloudAct(e.currentTarget, async () => { await cloud.signInEmail(...v, true); $('clPw').value = ''; toast(t('cl.loggedIn')); }); });
 $('clForgot').addEventListener('click', e => { const em = $('clEmail').value.trim(); if (!em) return toast(t('cl.e.email')); cloudAct(e.currentTarget, async () => { await cloud.resetPassword(em); toast(t('cl.resetSent')); }); });
+$('clGoogle').addEventListener('click', e => cloudAct(e.currentTarget, async () => { await cloud.signInGoogle(); toast(t('cl.loggedIn')); }));
+$('clEmailToggle').addEventListener('click', () => { $('clEmailBox').hidden = !$('clEmailBox').hidden; });
 $('clSync').addEventListener('click', () => syncNow());
 $('clOut').addEventListener('click', e => { if (confirm(t('cl.confirmOut'))) cloudAct(e.currentTarget, async () => { await cloud.signOutCloud(); cloudMeta({ at: 0, n: 0, signed: false }); }); });
 window.addEventListener('online', () => scheduleSync(1500));
@@ -906,7 +908,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pgear:lang', updateAwake);
 
 // ---------- Kemas kini app ----------
-const APP_VERSION = '59';
+const APP_VERSION = '60';
 $('appVer').textContent = 'v' + APP_VERSION;
 if (ensureIds(history)) persistLocal();
 renderCloud();

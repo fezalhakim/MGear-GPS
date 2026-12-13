@@ -22,6 +22,10 @@ export async function signInEmail(email, pw, create) {
   const f = await load();
   await (create ? f.auth.createUserWithEmailAndPassword : f.auth.signInWithEmailAndPassword)(f.au, email, pw);
 }
+export async function signInGoogle() {
+  const f = await load(), p = new f.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+  await f.auth.signInWithPopup(f.au, p);
+}
 export async function resetPassword(email) { const f = await load(); await f.auth.sendPasswordResetEmail(f.au, email); }
 export async function signOutCloud() { const f = await load(); await f.auth.signOut(f.au); }
 
