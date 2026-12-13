@@ -582,12 +582,11 @@ function renderMetricHist() {
   if (!showMetric) return;
   if (!mSel) {
     const sh = shownKeys();
-    const keys = ALL.filter(k => HL.some(h => h.results[k]) && (settings.mode === 'pro' || sh.includes(k))) // Basic: metrik pilihan sahaja
+    const keys = ALL.filter(k => HL.some(h => h.results[k]) && sh.includes(k)) // Basic & Pro: metrik pilihan (Tetapan) sahaja
       .sort((a, b) => (isDistKey(a) - isDistKey(b)) || (ALL.indexOf(a) - ALL.indexOf(b))); // macam Dragy: kelajuan dahulu, kemudian jarak
     $('metricList').innerHTML = keys.map(k => {
       const runs = HL.filter(h => h.results[k]);
-      const best = Math.min(...runs.map(h => h.results[k].time));
-      return `<button class="mItem" data-metric="${esc(k)}">${icon(k)}<span class="ml"><b>${esc(metric(k))}${unitLbl(k)}</b><small class="pro">${t('hist.bestIs', { v: best.toFixed(3) })}</small></span>
+      return `<button class="mItem" data-metric="${esc(k)}">${icon(k)}<span class="ml"><b>${esc(metric(k))}${unitLbl(k)}</b></span>
         <span class="mc">${t('hist.runs', { n: runs.length })}</span><span class="chev">›</span></button>`;
     }).join('');
     return;
@@ -1001,7 +1000,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pgear:lang', updateAwake);
 
 // ---------- Kemas kini app ----------
-const APP_VERSION = '70';
+const APP_VERSION = '71';
 $('appVer').textContent = 'v' + APP_VERSION;
 // ---------- Mod Basic / Pro ----------
 function applyMode() {
