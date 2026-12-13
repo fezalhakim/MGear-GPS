@@ -99,6 +99,7 @@ const D = {
     'mode.basic': 'Mod Basic: paparan ringkas', 'mode.pro': 'Mod Pro: graf penuh, banding, tukar gear & tetapan lanjutan',
     'hf.btn': 'Penapis', 'hf.period': 'Tempoh', 'hf.car': 'Kenderaan', 'hf.dev': 'Peranti', 'hf.all': 'Semua', 'hf.today': 'Hari ini', 'hf.d7': '7 hari', 'hf.d30': '30 hari', 'hf.d90': '90 hari', 'hf.noCar': '(tiada nama)', 'hf.other': 'Lain-lain', 'hf.reset': 'Set semula', 'hf.none': 'Tiada larian sepadan dengan penapis.', 'hf.count': '{n} daripada {all} larian',
     'hist.under': 'Bawah {v}s', 'hist.other': 'Lain-lain', 'hist.setTarget': 'Tukar sasaran', 'hist.targetAsk': 'Sasaran masa untuk {k} (saat). Kosongkan untuk lalai.', 'hist.noneHere': 'Tiada larian di sini.',
+    'hf.timeTitle': 'Tapis ikut masa', 'hf.save': 'Simpan', 'hf.timeHint': 'Larian lebih perlahan daripada masa ini dimasukkan ke tab "Lain-lain". Contoh: 1/8 batu 10 s.', 'hf.more': 'Penapis lain (tempoh, kenderaan, peranti)', 'hf.saved': 'Penapis masa disimpan',
     'm.1/8 batu': '1/8 batu', 'm.1/4 batu': '1/4 batu'
   },
   en: {
@@ -196,6 +197,7 @@ const D = {
     'mode.basic': 'Basic mode: simple view', 'mode.pro': 'Pro mode: full graphs, compare, gear shifts & advanced settings',
     'hf.btn': 'Filter', 'hf.period': 'Period', 'hf.car': 'Vehicle', 'hf.dev': 'Device', 'hf.all': 'All', 'hf.today': 'Today', 'hf.d7': '7 days', 'hf.d30': '30 days', 'hf.d90': '90 days', 'hf.noCar': '(no name)', 'hf.other': 'Other', 'hf.reset': 'Reset', 'hf.none': 'No runs match the filter.', 'hf.count': '{n} of {all} runs',
     'hist.under': 'Under {v}s', 'hist.other': 'Other', 'hist.setTarget': 'Change target', 'hist.targetAsk': 'Target time for {k} (seconds). Leave empty for default.', 'hist.noneHere': 'No runs here.',
+    'hf.timeTitle': 'Filter by time', 'hf.save': 'Save', 'hf.timeHint': 'Runs slower than this time go to the "Other" tab. Example: 1/8 mile 10 s.', 'hf.more': 'More filters (period, vehicle, device)', 'hf.saved': 'Time filter saved',
     'm.1/8 batu': '1/8 mile', 'm.1/4 batu': '1/4 mile'
   },
   id: {
@@ -293,6 +295,7 @@ const D = {
     'mode.basic': 'Mode Basic: tampilan sederhana', 'mode.pro': 'Mode Pro: grafik lengkap, banding, perpindahan gigi & pengaturan lanjutan',
     'hf.btn': 'Filter', 'hf.period': 'Periode', 'hf.car': 'Kendaraan', 'hf.dev': 'Perangkat', 'hf.all': 'Semua', 'hf.today': 'Hari ini', 'hf.d7': '7 hari', 'hf.d30': '30 hari', 'hf.d90': '90 hari', 'hf.noCar': '(tanpa nama)', 'hf.other': 'Lainnya', 'hf.reset': 'Reset', 'hf.none': 'Tidak ada run yang cocok dengan filter.', 'hf.count': '{n} dari {all} run',
     'hist.under': 'Di bawah {v}s', 'hist.other': 'Lainnya', 'hist.setTarget': 'Ubah target', 'hist.targetAsk': 'Target waktu untuk {k} (detik). Kosongkan untuk bawaan.', 'hist.noneHere': 'Tidak ada run di sini.',
+    'hf.timeTitle': 'Filter berdasarkan waktu', 'hf.save': 'Simpan', 'hf.timeHint': 'Run yang lebih lambat dari waktu ini masuk ke tab "Lainnya". Contoh: 1/8 mil 10 s.', 'hf.more': 'Filter lain (periode, kendaraan, perangkat)', 'hf.saved': 'Filter waktu disimpan',
     'm.1/8 batu': '1/8 mil', 'm.1/4 batu': '1/4 mil'
   },
   zh: {
@@ -390,6 +393,7 @@ const D = {
     'mode.basic': '基础模式：简洁视图', 'mode.pro': '专业模式：完整图表、对比、换挡分析和高级设置',
     'hf.btn': '筛选', 'hf.period': '时间', 'hf.car': '车辆', 'hf.dev': '设备', 'hf.all': '全部', 'hf.today': '今天', 'hf.d7': '7 天', 'hf.d30': '30 天', 'hf.d90': '90 天', 'hf.noCar': '（未命名）', 'hf.other': '其他', 'hf.reset': '重置', 'hf.none': '没有符合筛选条件的测试。', 'hf.count': '{all} 次中的 {n} 次',
     'hist.under': '低于 {v}s', 'hist.other': '其他', 'hist.setTarget': '修改目标', 'hist.targetAsk': '{k} 的目标时间（秒）。留空使用默认值。', 'hist.noneHere': '这里没有测试。',
+    'hf.timeTitle': '按时间筛选', 'hf.save': '保存', 'hf.timeHint': '慢于此时间的测试归入“其他”标签。例如：1/8 英里 10 秒。', 'hf.more': '更多筛选（时间段、车辆、设备）', 'hf.saved': '时间筛选已保存',
     'm.1/8 batu': '1/8 英里', 'm.1/4 batu': '1/4 英里'
   }
 };

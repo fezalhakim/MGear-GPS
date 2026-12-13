@@ -549,7 +549,13 @@ function renderHistFilter() {
   $('hfCount').textContent = t('hf.count', { n: n2, all: history.length });
 }
 function setHf(patch) { hf = { ...hf, ...patch }; settings.histFilter = hf; store.set(SKEY, settings); renderHistory(); }
-$('hfBtn').addEventListener('click', () => { $('hfBox').hidden = !$('hfBox').hidden; });
+$('hfBtn').addEventListener('click', () => { const open = $('hfBox').hidden; if (open) renderHfTimes(); $('hfBox').hidden = !open; });
+$('hfSave').addEventListener('click', () => {
+  const m = {};
+  document.querySelectorAll('#hfTimes [data-tk]').forEach(i => { const n = parseFloat(String(i.value).replace(',', '.')); if (n > 0) m[i.dataset.tk] = n; });
+  settings.mTarget = m; store.set(SKEY, settings);
+  $('hfBox').hidden = true; renderHistory(); toast(t('hf.saved'));
+});
 $('hfPeriod').addEventListener('change', e => setHf({ period: e.target.value }));
 $('hfCar').addEventListener('change', e => setHf({ car: e.target.value }));
 $('hfDev').addEventListener('change', e => setHf({ dev: e.target.value }));
@@ -599,7 +605,7 @@ function renderMetricHist() {
   const fmt = d => `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
   $('metricView').innerHTML = `<div class="mvHead"><button class="ghost" data-mback aria-label="${t('hist.back')}">‹</button><h3>${esc(metric(k))}${unitLbl(k)}</h3><span></span></div>
     <div class="mvTabs">
-      <button data-mtab="good" class="${mTab === 'good' ? 'on' : ''}">${t('hist.under', { v: tgt.toFixed(2) })} <small>${good.length}</small></button>
+      <button data-mtab="good" class="${mTab === 'good' ? 'on' : ''}">${t('hist.under', { v: String(+tgt.toFixed(2)) })} <small>${good.length}</small></button>
       <button data-mtab="other" class="${mTab === 'other' ? 'on' : ''}">${t('hist.other')} <small>${other.length}</small></button>
     </div>
     <button class="linkBtn mvTgt" data-mtgt>✎ ${t('hist.setTarget')}</button>
@@ -617,10 +623,24 @@ function renderMetricHist() {
   if (runs.length > 1) drawTrend(runs, k, best);
 }
 let mTab = 'good';
+// masa had lalai setiap metrik (macam Dragy): larian lebih perlahan masuk tab "Lain-lain"
+const TGT0 = { '0-60': 6, '0-100': 10, '0-200': 30, '100-200': 20, '200-250': 30, '200-300': 30, '100-0': 10,
+  '60ft': 3, '100ft': 4, '330ft': 8, '1/8 batu': 10, '1000ft': 15, '1/4 batu': 20, '1/2 batu': 30, '1 batu': 40 };
 function mTarget(k, best) {
   const v = settings.mTarget?.[k];
   if (v > 0) return v;
-  return Math.ceil(best * 1.07 / 0.05) * 0.05; // lalai: terbaik + 7%, dibundarkan ke 0.05 s
+  if (TGT0[k]) return TGT0[k];
+  return Math.ceil(best * 1.5); // metrik tersuai: anggaran kasar
+}
+function renderHfTimes() {
+  const keys = [...ALL].sort((a, b) => (isDistKey(a) - isDistKey(b)) || (ALL.indexOf(a) - ALL.indexOf(b)));
+  $('hfTimes').innerHTML = keys.map(k => {
+    const runs = history.filter(h => h.results[k]);
+    const best = runs.length ? Math.min(...runs.map(h => h.results[k].time)) : 0;
+    const v = settings.mTarget?.[k] > 0 ? settings.mTarget[k] : (TGT0[k] || (best ? Math.ceil(best * 1.5) : ''));
+    return `<label class="hfT">${icon(k)}<span class="nm">${esc(metric(k))}${unitLbl(k)}</span>
+      <input type="number" inputmode="decimal" min="0" step="any" data-tk="${esc(k)}" value="${v}"><span class="s">s</span></label>`;
+  }).join('');
 }
 function drawTrend(runs, k, best) {
   const c = $('mvChart'), x = c.getContext('2d'), w = c.width, h = c.height, L = 46, R = 14, T = 16, B = 26;
@@ -981,7 +1001,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pgear:lang', updateAwake);
 
 // ---------- Kemas kini app ----------
-const APP_VERSION = '64';
+const APP_VERSION = '65';
 $('appVer').textContent = 'v' + APP_VERSION;
 // ---------- Mod Basic / Pro ----------
 function applyMode() {

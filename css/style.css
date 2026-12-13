@@ -450,13 +450,23 @@ body.basic .pro { display: none !important; }
 .hfBtn { display: inline-flex; align-items: center; gap: 5px; }
 .hfBtn.on { color: var(--blue); border-color: var(--blue); }
 .hfBtn b { background: var(--blue); color: #fff; border-radius: 99px; font-size: 11px; padding: 0 6px; }
-.hfBox { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 4px 0 12px; padding: 12px; background: #14181d; border: 1px solid var(--line); border-radius: 12px; }
+.hfBox { margin: 4px 0 12px; padding: 12px; background: #14181d; border: 1px solid var(--line); border-radius: 12px; }
+.hfHead { display: flex; justify-content: space-between; align-items: center; }
+.hfTimes { margin: 6px 0 4px; }
+.hfT { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); }
+.hfT svg { width: 26px; height: 26px; color: var(--blue); flex: none; }
+.hfT .nm { flex: 1; font-size: 15px; font-weight: 600; }
+.hfT input { width: 78px; text-align: right; background: #1b2027; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font: inherit; font-size: 15px; }
+.hfT .s { color: var(--mute); }
+.hfMore { margin-top: 10px; }
+.hfMore summary { color: var(--blue); font-size: 13px; cursor: pointer; padding: 6px 0; }
+.hfGrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 6px; }
 .hfBox[hidden] { display: none; }
-.hfBox label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--mute); min-width: 0; }
-.hfBox select { background: #1b2027; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 6px; font: inherit; font-size: 13px; min-width: 0; }
+.hfGrid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--mute); min-width: 0; }
+.hfGrid select { background: #1b2027; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 6px; font: inherit; font-size: 13px; min-width: 0; }
 .hfFoot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
 .hfFoot .linkBtn { padding: 0; }
-@media (max-width: 380px) { .hfBox { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 380px) { .hfGrid { grid-template-columns: 1fr 1fr; } }
 
 /* ---- Senarai larian ikut metrik (gaya Dragy) ---- */
 .mvHead { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
