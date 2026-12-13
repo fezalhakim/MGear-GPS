@@ -62,3 +62,18 @@ test('Demo: 60ft 1.51 & 1/8 batu 6.40 s, 5 tukar gear dikesan pada jarak yang be
   for (const s of simulateMoto({ power: 360 })) p2.push(s);
   assert.ok(g.results['1/4 batu'].time < q.time);
 });
+
+test('tukar gear: getaran G (kelajuan terus naik) tidak dikira, hanya bila kelajuan turut mendatar', async () => {
+  const { analyze, packSamples } = await import('../js/analysis.js');
+  const s = []; let v = 0; const t0 = 1e6; const shiftAt = [3, 5.5, 8];
+  for (let i = 0; i < 300; i++) {
+    const t = i * 0.04; let a = t < 0.5 ? 0 : 6 - v * 0.08;          // m/s²
+    const inShift = shiftAt.some(x => t >= x && t < x + 0.2);
+    if (inShift) a = -0.5;
+    v = Math.max(0, v + a * 0.04);
+    const noise = 0.25 * Math.sin(t * 2 * Math.PI * 2.2);            // getaran sensor
+    s.push({ t: t0 + t * 1000, speed: v, alt: 10, gx: a / 9.81 + (inShift ? 0 : noise), sats: 16 });
+  }
+  const a = analyze({ no: 1, at: t0, rollout: false, results: {}, raw: packSamples(s) }, false);
+  assert.equal(a.shifts.length, 3, 'tukar gear: ' + a.shifts.map(x => x.t.toFixed(2)).join(','));
+});

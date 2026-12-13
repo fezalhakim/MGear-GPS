@@ -510,3 +510,6 @@ body:not(.basic) .basicOnly { display: none !important; }
 .bxList b { font-variant-numeric: tabular-nums; font-size: 13.5px; white-space: nowrap; margin-left: 6px; }
 .bxList .on b { color: var(--red); }
 @media (max-width: 380px) { .bxList { grid-template-columns: 1fr; } }
+.shTog { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 8px; font-size: 14px; color: #c3cad3; cursor: pointer; }
+.shTog input { width: 18px; height: 18px; accent-color: #c58bff; }
+.shTog span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 6px; }

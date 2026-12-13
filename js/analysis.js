@@ -71,6 +71,14 @@ function smooth(vals, samples, halfMs) {
  * Kesan tukar gear: G jatuh dengan ketara (>= 0.12 g atau 30% dari puncak sebelumnya)
  * kemudian pulih dalam masa 0.8 s. Titik tukar = saat G mula jatuh.
  */
+// pecutan (g) dikira dari perubahan kelajuan sekitar masa t (±0.15 s)
+function vAccel(acc, t, half = 0.15) {
+  let i0 = -1, i1 = -1;
+  for (let j = 0; j < acc.length; j++) { if (i0 < 0 && acc[j].t >= t - half) i0 = j; if (acc[j].t <= t + half) i1 = j; }
+  if (i0 < 0 || i1 <= i0 || acc[i1].t - acc[i0].t < 0.08) return null;
+  return (acc[i1].v - acc[i0].v) / 3.6 / (acc[i1].t - acc[i0].t) / 9.81;
+}
+
 export function detectShifts(acc) {
   const shifts = [];
   for (let i = 1; i < acc.length - 1; i++) {
@@ -82,6 +90,10 @@ export function detectShifts(acc) {
     if (!pk || !rec) continue;
     const drop = pk.g - p.g;
     if (drop < Math.max(0.12, 0.3 * pk.g) || rec.g - p.g < 0.08) continue;
+    // Semak bersama KELAJUAN: semasa tukar gear sebenar, tolakan terputus jadi kelajuan mendatar / turun sedikit.
+    // Getaran sensor G sahaja (kelajuan terus naik laju) tidak dikira tukar gear.
+    const aPk = vAccel(acc, pk.t), aMin = vAccel(acc, p.t);
+    if (aPk != null && aMin != null && aMin > Math.max(0.12, 0.6 * aPk)) continue;
     // titik mula jatuhan: diukur berbanding puncak TERDEKAT (0.25 s sebelum minimum), kerana G mungkin sudah
     // menurun perlahan sebelum tukar gear (cth. peralihan dari had cengkaman ke had kuasa)
     let near = null;

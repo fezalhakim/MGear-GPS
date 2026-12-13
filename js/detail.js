@@ -10,10 +10,13 @@ const COL = { other: '#e8ecf1', shift: '#c58bff', g: '#ffb340', alt: '#30d158', 
 
 let state = null;
 
+// tunjuk tukar gear? (pilihan pengguna diingat; lalai: tutup, kerana G mentah sering bising)
+function shiftPref() { try { return localStorage.getItem('mgear.showShift') === '1'; } catch { return false; } }
+
 export function openDetail(run, el, { onChange, onDelete, runs = [], customDist = [], rollout, tempC = true, focus = null }) {
   // ikut tetapan rollout semasa jika larian ada data mentah (boleh dikira semula); jika tidak, ikut cara ia direkod
   const canRecalc = !!run.raw?.d?.length;
-  state = { run, el, onChange, onDelete, runs, customDist, tempC, rollout: run.imported ? run.rollout !== false : canRecalc && rollout != null ? !!rollout : !!run.rollout, tab: focus && !/(ft|batu| m| km)$/.test(focus) ? (/^0-/.test(focus) ? 'speed' : 'roll') : 'dist', focus, xAxis: 'd', cmpNo: null, show: { v: true, g: true, alt: true }, zoom: null, cursor: null, viewKey: '' };
+  state = { run, el, onChange, onDelete, runs, customDist, tempC, rollout: run.imported ? run.rollout !== false : canRecalc && rollout != null ? !!rollout : !!run.rollout, tab: focus && !/(ft|batu| m| km)$/.test(focus) ? (/^0-/.test(focus) ? 'speed' : 'roll') : 'dist', focus, xAxis: 'd', cmpNo: null, show: { v: true, g: true, alt: true, shift: shiftPref() }, zoom: null, cursor: null, viewKey: '' };
   el.hidden = false; document.body.style.overflow = 'hidden';
   render();
 }
@@ -117,8 +120,8 @@ function render() {
       <div class="legend lgToggle pro">
         ${[['v', COL.v, t('d.lgV')], ['g', COL.g, t('d.lgG')], ['alt', COL.alt, t('d.lgAlt')]].map(([k, c, l]) =>
           `<button data-series="${k}" class="${state.show[k] ? '' : 'off'}" style="--c:${c}">${l}</button>`).join('')}
-        ${a.shifts.length ? `<span style="--c:${COL.shift}">${t('d.lgShift')}</span>` : ''}
       </div>
+      ${a.shifts.length ? `<label class="shTog"><input type="checkbox" id="dShift" ${state.show.shift ? 'checked' : ''}><span style="--c:${COL.shift}">${t('d.lgShift')}</span></label>` : ''}
       ${b ? `<div class="legend lgRuns"><span class="solid" style="--c:#c3cad3">Run ${run.no}</span><span class="dash" style="--c:#c3cad3">Run ${oRun.no}</span></div>` : ''}
       <div class="zoomBar pro">
         <button data-zoom="left" aria-label="◀">◀</button><button data-zoom="out" aria-label="−">−</button>
@@ -130,13 +133,6 @@ function render() {
       <div id="readout" class="readout pro"></div>
     </div>
 
-    ${a.shifts.length ? `<div class="pro"><h4 class="sub">${t('d.shifts')}</h4><table class="splits gears"><thead><tr>
-      <th>${t('d.gear')}</th><th>${t('d.distM')}</th><th>${t('d.speedKmh')}</th><th>${t('d.timeS')}</th>${b ? `<th>Run ${oRun.no}</th>` : `<th>${t('d.gLost')}</th>`}</tr></thead>
-      <tbody>${a.shifts.map((g, i) => { if (!state.showAll && limD != null && g.d > limD + 0.5) return ''; const o = b?.shifts[i]; return `<tr><td><span class="gearTag">${i + 1}→${i + 2}</span></td><td>${g.d.toFixed(1)}</td>
-        <td>${g.v.toFixed(1)}</td><td>${g.t.toFixed(3)}</td>${b
-          ? `<td class="oth">${o ? `<span class="nw">${o.d.toFixed(0)} m · ${o.v.toFixed(0)}</span><br><span class="dm">(${g.d < o.d ? '−' : '+'}${Math.abs(g.d - o.d).toFixed(0)} m)</span>` : '–'}</td>`
-          : `<td class="g">−${g.drop.toFixed(2)}g · ${g.dur.toFixed(2)}s</td>`}</tr>`; }).join('')}</tbody></table></div>`
-      : a.hasRaw ? `<p class="note pro">${t('d.noShift')}</p>` : ''}
 
     ${basicSum}
     <div class="tabs pro">
@@ -155,6 +151,14 @@ function render() {
     ${hiddenN ? `<button class="linkBtn moreRows pro" data-act="more">${state.showAll ? t('d.lessRows', { m: metric(state.focus) }) : t('d.moreRows', { n: hiddenN })}</button>` : ''}
       ${b ? `<p class="note">${t('d.vsNote', { no: oRun.no })}</p>` : ''}`
       : `<p class="empty">${t('d.empty')}</p>`}
+
+    ${a.shifts.length && state.show.shift ? `<div class="pro"><h4 class="sub">${t('d.shifts')}</h4><table class="splits gears"><thead><tr>
+      <th>${t('d.gear')}</th><th>${t('d.distM')}</th><th>${t('d.speedKmh')}</th><th>${t('d.timeS')}</th>${b ? `<th>Run ${oRun.no}</th>` : `<th>${t('d.gLost')}</th>`}</tr></thead>
+      <tbody>${a.shifts.map((g, i) => { if (!state.showAll && limD != null && g.d > limD + 0.5) return ''; const o = b?.shifts[i]; return `<tr><td><span class="gearTag">${i + 1}→${i + 2}</span></td><td>${g.d.toFixed(1)}</td>
+        <td>${g.v.toFixed(1)}</td><td>${g.t.toFixed(3)}</td>${b
+          ? `<td class="oth">${o ? `<span class="nw">${o.d.toFixed(0)} m · ${o.v.toFixed(0)}</span><br><span class="dm">(${g.d < o.d ? '−' : '+'}${Math.abs(g.d - o.d).toFixed(0)} m)</span>` : '–'}</td>`
+          : `<td class="g">−${g.drop.toFixed(2)}g · ${g.dur.toFixed(2)}s</td>`}</tr>`; }).join('')}</tbody></table></div>`
+      : a.hasRaw && state.show.shift ? `<p class="note pro">${t('d.noShift')}</p>` : ''}
 
     <div class="dfoot">
       <label class="toggle pro"><input type="checkbox" id="dRoll" ${state.rollout ? 'checked' : ''} ${a.hasRaw && !run.imported ? '' : 'disabled'}>
@@ -186,6 +190,8 @@ function render() {
     if (ds.zoom) return zoomBtn(ds.zoom);
   };
   el.querySelector('#dCmp').onchange = e => { state.cmpNo = e.target.value ? +e.target.value : null; render(); };
+  const dSh = el.querySelector('#dShift');
+  if (dSh) dSh.onchange = e => { state.show.shift = e.target.checked; try { localStorage.setItem('mgear.showShift', e.target.checked ? '1' : '0'); } catch {} render(); };
   el.querySelector('#dRoll').onchange = e => { state.rollout = e.target.checked; render(); };
   el.querySelector('#dCar').onchange = e => { run.car = e.target.value.trim(); state.onChange(); };
 }
@@ -392,7 +398,7 @@ function draw(c, d) {
   // label tukar gear: disusun bertingkat (sehingga 3 baris) supaya tidak bertindih
   const rowEnd = [-1e9, -1e9, -1e9];
   a.shifts.forEach((g, i) => {
-    if (g[xk] < v0 || g[xk] > v1 || !show.v) return;
+    if (g[xk] < v0 || g[xk] > v1 || !show.v || !show.shift) return;
     const gx = X(g[xk]);
     const lbl = `${i + 1}→${i + 2}`; x.font = 'bold 16px system-ui'; x.textAlign = 'center';
     const tw = x.measureText(lbl).width + 10;
