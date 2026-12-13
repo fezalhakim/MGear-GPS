@@ -196,7 +196,7 @@ const timer = new PerfTimer({
   rollout: settings.rollout, customDist: settings.customDist,
   onState: s => {
     refreshState(s);
-    if (s === 'run') { current = {}; chartPts = []; renderResults(); buzz(60); }
+    if (s === 'run') { current = {}; chartPts = []; resetG(); renderResults(); buzz(60); }
   },
   onResult: r => {
     if (r.kind === 'live') {
@@ -315,7 +315,7 @@ function onDisconnect() {
 // Laju maks sesi: laju tertinggi sejak sambung / set semula. Bacaan tanpa fix GPS
 // atau dengan ketepatan teruk (GPS telefon > 25 m) diabaikan supaya gangguan tidak dikira.
 let topKmh = 0, topFlash = 0;
-function resetTop() { topKmh = 0; $('topSpeed').textContent = '0.0'; sess.set({ top: 0 }); }
+function resetTop() { resetG(); topKmh = 0; $('topSpeed').textContent = '0.0'; sess.set({ top: 0 }); }
 $('resetMax').addEventListener('click', resetTop);
 function trackTop(s) {
   if (!(s.fix >= 2) || (s.hAcc != null && s.hAcc > 25) || (s.sAcc != null && s.sAcc > 2)) return;
@@ -328,8 +328,22 @@ function trackTop(s) {
   }
 }
 
+// Daya G semasa (membujur): dari sensor jika ada, jika tidak dikira dari perubahan kelajuan GPS
+let gNow = 0, gMax = 0, gPrev = null;
+function trackG(s) {
+  let g = null;
+  if (s.gx !== undefined) g = s.gx;
+  else if (gPrev && s.t - gPrev.t >= 150) g = (s.speed - gPrev.speed) / ((s.t - gPrev.t) / 1000) / 9.81;
+  if (s.gx === undefined && (!gPrev || s.t - gPrev.t >= 150)) gPrev = { t: s.t, speed: s.speed };
+  if (g == null || !isFinite(g) || Math.abs(g) > 3) return;            // abaikan bacaan tidak munasabah
+  gNow = gNow * 0.6 + g * 0.4;                                          // licinkan sedikit
+  if (s.speed * 3.6 > 2 && gNow > gMax) gMax = gNow;
+}
+const resetG = () => { gMax = 0; gNow = 0; };
+
 function onSample(s) {
   lastSample = s;
+  trackG(s);
   trackTop(s);
   timer.push(s);
   const now = performance.now();
@@ -357,6 +371,7 @@ function draw() {
   $('topSpeed').textContent = topKmh.toFixed(1);
   if (locked) {
     $('lkSpeed').textContent = Math.round(s.speed * 3.6); $('lkTop').textContent = topKmh.toFixed(1);
+    $('lkG').textContent = gNow.toFixed(2); $('lkGMax').textContent = gMax.toFixed(2);
     $('lkTime').textContent = $('elapsed').textContent; $('lkDist').textContent = $('dist').textContent;
   }
   $('sats').textContent = s.sats ?? '-';
@@ -1019,7 +1034,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pgear:lang', updateAwake);
 
 // ---------- Kemas kini app ----------
-const APP_VERSION = '72';
+const APP_VERSION = '73';
 $('appVer').textContent = 'v' + APP_VERSION;
 // ---------- Mod Basic / Pro ----------
 function applyMode() {
