@@ -455,10 +455,10 @@ async function fetchWeather(run) {
   } catch { /* abaikan */ }
 }
 
-function showDetail(no) {
+function showDetail(no, focus) {
   const run = byNo(no); if (!run) return;
   openDetail(run, $('detail'), {
-    runs: history, customDist: settings.customDist, rollout: settings.rollout, tempC: settings.tempC,
+    focus, runs: history, customDist: settings.customDist, rollout: settings.rollout, tempC: settings.tempC,
     onChange: () => { persist(); renderHistory(); },
     onDelete: () => removeRun(run.no)
   });
@@ -617,7 +617,7 @@ function renderMetricHist() {
       const r = h.results[k], isBest = Math.abs(r.time - best) < 1e-9;
       const at = r.trap != null ? `@${r.trap.toFixed(2)}` : r.dist != null ? `@${r.dist.toFixed(1)}m` : '';
       return `<li class="dgRow"><div class="dgMain" data-open="${h.no}"><span class="n">${i + 1}、</span><span class="dt">${fmt(new Date(h.at))}${h.car ? `<small>${esc(h.car)}</small>` : h.imported ? `<small>${t('imp.tag')} ${esc(h.device)}</small>` : ''}</span>
-        <span class="tv ${isBest ? 'best' : ''}">${r.time.toFixed(3)}s<small>${at}</small></span><span class="chev">›</span></div>
+        <span class="tv ${isBest ? 'top' : ''}">${r.time.toFixed(3)}s<small>${at}</small></span><span class="chev">›</span></div>
         <span class="acts pro"><button class="a ${cmp.a === h.no ? 'on' : ''}" data-pick="a" data-no="${h.no}" aria-label="${t('aria.pickA')}">A</button><button class="b ${cmp.b === h.no ? 'on' : ''}" data-pick="b" data-no="${h.no}" aria-label="${t('aria.pickB')}">B</button></span></li>`;
     }).join('')}</ol>` : `<p class="empty">${t('hist.noneHere')}</p>`}`;
   if (runs.length > 1) drawTrend(runs, k, best);
@@ -679,7 +679,7 @@ for (const id of ['metricList', 'metricView']) $(id).addEventListener('click', e
   if (e.target.dataset.demo !== undefined) { go('measure'); document.querySelector('[data-dev=sim]').click(); return; }
   const pk = e.target.closest('[data-pick]');
   if (pk) { cmp[pk.dataset.pick] = +pk.dataset.no; renderHistory(); $('compareCard').scrollIntoView({ behavior: 'smooth' }); return; }
-  const op = e.target.closest('[data-open]'); if (op) showDetail(+op.dataset.open);
+  const op = e.target.closest('[data-open]'); if (op) showDetail(+op.dataset.open, mSel); // buka butiran dengan metrik yang sedang dilihat
 });
 
 // ---------- Banding larian ----------
@@ -1001,7 +1001,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pgear:lang', updateAwake);
 
 // ---------- Kemas kini app ----------
-const APP_VERSION = '65';
+const APP_VERSION = '66';
 $('appVer').textContent = 'v' + APP_VERSION;
 // ---------- Mod Basic / Pro ----------
 function applyMode() {

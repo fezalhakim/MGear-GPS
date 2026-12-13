@@ -9,10 +9,10 @@ const COL = { other: '#e8ecf1', shift: '#c58bff', g: '#ffb340', alt: '#30d158', 
 
 let state = null;
 
-export function openDetail(run, el, { onChange, onDelete, runs = [], customDist = [], rollout, tempC = true }) {
+export function openDetail(run, el, { onChange, onDelete, runs = [], customDist = [], rollout, tempC = true, focus = null }) {
   // ikut tetapan rollout semasa jika larian ada data mentah (boleh dikira semula); jika tidak, ikut cara ia direkod
   const canRecalc = !!run.raw?.d?.length;
-  state = { run, el, onChange, onDelete, runs, customDist, tempC, rollout: run.imported ? run.rollout !== false : canRecalc && rollout != null ? !!rollout : !!run.rollout, tab: 'dist', focus: null, xAxis: 'd', cmpNo: null, show: { v: true, g: true, alt: true }, zoom: null, cursor: null, viewKey: '' };
+  state = { run, el, onChange, onDelete, runs, customDist, tempC, rollout: run.imported ? run.rollout !== false : canRecalc && rollout != null ? !!rollout : !!run.rollout, tab: focus && !/(ft|batu| m| km)$/.test(focus) ? (/^0-/.test(focus) ? 'speed' : 'roll') : 'dist', focus, xAxis: 'd', cmpNo: null, show: { v: true, g: true, alt: true }, zoom: null, cursor: null, viewKey: '' };
   el.hidden = false; document.body.style.overflow = 'hidden';
   render();
 }
