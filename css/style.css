@@ -487,3 +487,4 @@ body.basic .pro { display: none !important; }
 .dgMain .tv small { font-size: 12px; font-weight: 400; color: var(--mute); margin-left: 2px; }
 .dgMain .tv.top { color: var(--green); }
 .dgMain .chev { color: var(--mute); font-size: 20px; }
+.moreRows { display: block; margin: 4px auto 0; padding: 10px; font-size: 14px; }

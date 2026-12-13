@@ -1001,7 +1001,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pgear:lang', updateAwake);
 
 // ---------- Kemas kini app ----------
-const APP_VERSION = '66';
+const APP_VERSION = '67';
 $('appVer').textContent = 'v' + APP_VERSION;
 // ---------- Mod Basic / Pro ----------
 function applyMode() {

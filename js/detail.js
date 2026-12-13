@@ -1,5 +1,6 @@
 // Skrin "Butiran larian": ringkasan, graf G/ketinggian/kelajuan, jadual split, togol rollout.
 import { analyze } from './analysis.js';
+import { makeDistTargets, isDistKey } from './perf.js';
 import { t, metric, locale } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -28,7 +29,25 @@ function render() {
   if (!state.focus || !a.results[state.focus]) state.focus = pref.find(k => a.results[k]);
   const main = a.results[state.focus];
   const d = new Date(run.at);
-  const tabRows = a.rows[state.tab];
+  // Jadual hanya sehingga metrik yang dipilih (cth 1/8 batu) — supaya tidak serabut
+  const allRows = a.rows[state.tab];
+  const fRow = [...a.rows.dist, ...a.rows.speed].find(r => r.key === state.focus);
+  const DM = Object.fromEntries(makeDistTargets(state.customDist).map(g => [g.key, g.m]));
+  const fIsD = isDistKey(state.focus || '');
+  const limD = fIsD ? DM[state.focus] : fRow?.dist;                         // jarak di titik metrik dipilih
+  const limV = fIsD ? fRow?.speed : +(/^0-(\d+)/.exec(state.focus || '') || [])[1] || null; // laju di titik itu
+  const sp = k => (/^(\d+)-(\d+)$/.exec(k) || []).slice(1).map(Number);
+  const within = r => {
+    if (r.key === state.focus) return true;
+    if (state.tab === 'dist') return limD == null || DM[r.key] == null || DM[r.key] <= limD + 0.01;
+    const [from, to] = sp(r.key);
+    if (limV == null || to == null) return true;
+    if (state.tab === 'speed') return to <= limV + 0.5;
+    return to > from && to <= limV + 0.5;                                      // bergolek dalam julat; brek disorok
+  };
+  const shortRows = allRows.filter(within);
+  const hiddenN = allRows.length - shortRows.length;
+  const tabRows = state.showAll ? allRows : shortRows;
   // larian pembanding (dikira dengan tetapan rollout yang sama supaya adil)
   const others = state.runs.filter(h => h.no !== run.no);
   const oRun = others.find(h => h.no === state.cmpNo) || null;
@@ -91,7 +110,7 @@ function render() {
 
     ${a.shifts.length ? `<div class="pro"><h4 class="sub">${t('d.shifts')}</h4><table class="splits gears"><thead><tr>
       <th>${t('d.gear')}</th><th>${t('d.distM')}</th><th>${t('d.speedKmh')}</th><th>${t('d.timeS')}</th>${b ? `<th>Run ${oRun.no}</th>` : `<th>${t('d.gLost')}</th>`}</tr></thead>
-      <tbody>${a.shifts.map((g, i) => { const o = b?.shifts[i]; return `<tr><td><span class="gearTag">${i + 1}→${i + 2}</span></td><td>${g.d.toFixed(1)}</td>
+      <tbody>${a.shifts.map((g, i) => { if (!state.showAll && limD != null && g.d > limD + 0.5) return ''; const o = b?.shifts[i]; return `<tr><td><span class="gearTag">${i + 1}→${i + 2}</span></td><td>${g.d.toFixed(1)}</td>
         <td>${g.v.toFixed(1)}</td><td>${g.t.toFixed(3)}</td>${b
           ? `<td class="oth">${o ? `<span class="nw">${o.d.toFixed(0)} m · ${o.v.toFixed(0)}</span><br><span class="dm">(${g.d < o.d ? '−' : '+'}${Math.abs(g.d - o.d).toFixed(0)} m)</span>` : '–'}</td>`
           : `<td class="g">−${g.drop.toFixed(2)}g · ${g.dur.toFixed(2)}s</td>`}</tr>`; }).join('')}</tbody></table></div>`
@@ -110,6 +129,7 @@ function render() {
         <td>${state.tab === 'dist' ? f2(r.speed) + (r.vmax != null ? `<span class="vm">${t('res.max', { v: r.vmax.toFixed(1) })}</span>` : '') : r.dist == null ? '–' : r.dist.toFixed(1)}</td>
         <td class="sp">${r.split == null ? '' : '+' + r.split.toFixed(3)}</td>
         <td class="tm">${f3(r.time)}</td>${b ? `<td class="dl">${delta(r.time, b.results[r.key]?.time)}</td>` : ''}</tr>`).join('')}</tbody></table>
+    ${hiddenN ? `<button class="linkBtn moreRows" data-act="more">${state.showAll ? t('d.lessRows', { m: metric(state.focus) }) : t('d.moreRows', { n: hiddenN })}</button>` : ''}
       ${b ? `<p class="note">${t('d.vsNote', { no: oRun.no })}</p>` : ''}`
       : `<p class="empty">${t('d.empty')}</p>`}
 
@@ -135,7 +155,8 @@ function render() {
     const ds = tg.dataset;
     if (ds.act === 'close') return close();
     if (ds.act === 'del') { if (confirm(t('d.confirmDel', { no: run.no }))) { state.onDelete(); close(); } return; }
-    if (ds.focus) { state.focus = ds.focus; return render(); }
+    if (ds.act === 'more') { state.showAll = !state.showAll; return render(); }
+    if (ds.focus) { state.focus = ds.focus; state.showAll = false; return render(); }
     if (ds.tab) { state.tab = ds.tab; return render(); }
     if (ds.x) { state.xAxis = ds.x; return render(); }
     if (ds.series) { state.show[ds.series] = !state.show[ds.series]; return render(); }
