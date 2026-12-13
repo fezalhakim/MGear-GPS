@@ -488,3 +488,25 @@ body.basic .pro { display: none !important; }
 .dgMain .tv.top { color: var(--green); }
 .dgMain .chev { color: var(--mute); font-size: 20px; }
 .moreRows { display: block; margin: 4px auto 0; padding: 10px; font-size: 14px; }
+
+/* ---- Butiran mod Basic: laporan ringkas ala Dragy ---- */
+body:not(.basic) .basicOnly { display: none !important; }
+.bxHead { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0 12px; }
+.bxDev { background: #1b2027; border-radius: 99px; padding: 6px 14px; font-weight: 700; font-size: 14px; }
+.bxDev span { color: var(--mute); font-weight: 600; }
+.bxCond { display: flex; align-items: center; gap: 10px; background: #1b2027; border-radius: 99px; padding: 6px 14px; font-size: 13px; color: #c3cad3; }
+.bxCond i { width: 1px; height: 12px; background: #39414c; }
+.bxTiles { display: grid; grid-template-columns: repeat(3, 1fr); background: #151a20; border: 1px solid #262d36; border-radius: 14px; margin: 12px 0; }
+.bxTiles > div { text-align: center; padding: 14px 4px; }
+.bxTiles > div + div { border-left: 1px solid #262d36; }
+.bxTiles small { display: block; color: var(--mute); font-size: 12px; margin-bottom: 4px; }
+.bxTiles b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.bxTiles .hl b { color: var(--red); }
+.bxTiles i { font-style: normal; font-size: 13px; color: var(--mute); margin-left: 2px; }
+.bxList { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+.bxList > div { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 2px; border-bottom: 1px solid #222831; font-size: 14px; }
+.bxList span { color: #c3cad3; white-space: nowrap; }
+.bxList span::before { content: '●'; color: var(--blue); font-size: 10px; margin-right: 6px; vertical-align: 2px; }
+.bxList b { font-variant-numeric: tabular-nums; font-size: 13.5px; white-space: nowrap; margin-left: 6px; }
+.bxList .on b { color: var(--red); }
+@media (max-width: 380px) { .bxList { grid-template-columns: 1fr; } }

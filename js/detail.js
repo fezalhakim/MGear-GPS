@@ -59,20 +59,42 @@ function render() {
   };
   const mainB = b?.results[state.focus];
 
+  // ---- Mod Basic: laporan ringkas ala Dragy ----
+  const alt0 = run.alt ?? run.weather?.alt ?? (a.series.find(p => p.alt) || {}).alt;
+  const tempS = a.temp == null ? null : state.tempC ? a.temp.toFixed(0) + '°C' : (a.temp * 9 / 5 + 32).toFixed(0) + '°F';
+  const cond = [tempS && '🌡 ' + tempS, alt0 != null && '⛰ ' + alt0.toFixed(0) + ' m', a.da != null && 'DA ' + a.da.toFixed(0) + ' m'].filter(Boolean);
+  const basicTop = `<div class="bxHead basicOnly">
+      <div class="bxDev">${esc(run.device || '-')}${a.sats ? ` <span>│ 🛰 ${a.sats}</span>` : ''}</div>
+      ${cond.length ? `<div class="bxCond">${cond.join('<i></i>')}</div>` : ''}</div>`;
+  const fv = fIsD ? (limD != null ? (/(ft|batu)$/.test(state.focus) ? Math.round(limD / 0.3048) + 'ft' : limD.toFixed(0) + ' m') : '–') : (limV != null ? limV + ' ' + t('kmh') : '–');
+  const bxRows = (fIsD ? a.rows.dist : a.rows.speed).filter(r => r.key === state.focus || (fIsD
+    ? DM[r.key] != null && limD != null && DM[r.key] <= limD + 0.01
+    : limV != null && (sp(r.key)[1] ?? 1e9) <= limV + 0.5));
+  const trapOf = r => r.speed != null && (r.key === state.focus || /batu|mile/.test(r.key)) ? '@' + r.speed.toFixed(2) : '';
+  const basicSum = `<div class="basicOnly">
+      <div class="bxTiles">
+        <div><small>📏 ${fIsD ? t('d.tabDist') : t('d.tabSpeed')}</small><b>${esc(fv)}</b></div>
+        <div class="hl"><small>⏱ ${esc(metric(state.focus || ''))}</small><b>${f3(main?.time)}<i>s</i></b></div>
+        <div><small>📐 ${t('d.slope')}</small><b>${a.slope == null ? '–' : a.slope.toFixed(2) + '%'}</b></div>
+      </div>
+      ${bxRows.length ? `<div class="bxList">${bxRows.map(r => `<div class="${r.key === state.focus ? 'on' : ''}"><span>${esc(metric(r.key))}</span><b>${f3(r.time)}s${trapOf(r)}</b></div>`).join('')}</div>` : ''}
+    </div>`;
+
   el.innerHTML = `<div class="dwrap">
     <div class="dtop"><button class="ghost" data-act="close">${t('d.back')}</button>
       <h3>Run ${run.no}</h3><button class="ghost danger" data-act="del">${t('d.del')}</button></div>
 
-    <div class="hero">
+    ${basicTop}
+    <div class="hero pro">
       <div class="main"><small>${t('d.result', { k: esc(metric(state.focus || '')) })}</small><b>${f3(main?.time)}</b><i>s</i>${b ? `<span class="hdelta">${delta(main?.time, mainB?.time)} ${t('d.vs', { no: oRun.no })}</span>` : ''}</div>
       <div><small>${t('d.maxG')}</small><b>${a.maxG == null ? '–' : a.maxG.toFixed(2)}</b><i>g</i></div>
       <div><small>${t('d.maxV')}</small><b>${a.maxKmh == null ? '–' : a.maxKmh.toFixed(1)}</b><i>${t('kmh')}</i></div>
     </div>
 
-    <div class="dcar"><span class="who">${esc(run.driver || t('d.driver'))}</span>
+    <div class="dcar pro"><span class="who">${esc(run.driver || t('d.driver'))}</span>
       <input id="dCar" maxlength="40" placeholder="${t('d.carPh')}" value="${esc(run.car)}" aria-label="${t('d.carPh')}"></div>
 
-    <div class="info">
+    <div class="info pro">
       <div><small>${t('d.sats')}</small><b>${a.sats ?? '–'}</b></div>
       <div><small>${t('d.slope')}</small><b>${a.slope == null ? '–' : (a.slope > 0 ? '+' : '') + a.slope.toFixed(2) + '%'}</b></div>
       <div><small>${t('d.da')}</small><b>${a.da == null ? '–' : a.da.toFixed(0) + ' m'}</b></div>
@@ -116,12 +138,13 @@ function render() {
           : `<td class="g">−${g.drop.toFixed(2)}g · ${g.dur.toFixed(2)}s</td>`}</tr>`; }).join('')}</tbody></table></div>`
       : a.hasRaw ? `<p class="note pro">${t('d.noShift')}</p>` : ''}
 
-    <div class="tabs">
+    ${basicSum}
+    <div class="tabs pro">
       <button data-tab="dist" class="${state.tab === 'dist' ? 'on' : ''}">${t('d.tabDist')}</button>
       <button data-tab="speed" class="${state.tab === 'speed' ? 'on' : ''}">${t('d.tabSpeed')}</button>
       <button data-tab="roll" class="${state.tab === 'roll' ? 'on' : ''}">${t('d.tabRoll')}</button>
     </div>
-    ${tabRows.length ? `<table class="splits ${b ? 'withCmp' : ''}"><thead><tr>
+    ${tabRows.length ? `<table class="splits pro ${b ? 'withCmp' : ''}"><thead><tr>
       <th>${state.tab === 'dist' ? t('d.colDist') : t('d.colRange')}</th><th>G</th><th>${state.tab === 'dist' ? t('d.speedMax') : t('d.distM')}</th><th>${t('d.split')}</th><th>${t('d.timeS')}</th>${b ? `<th>${t('d.vs', { no: oRun.no })}</th>` : ''}</tr></thead>
       <tbody>${tabRows.map(r => `<tr>
         <td>${esc(metric(r.key))}${r.custom ? ' <span class="cdStar">★</span>' : ''}</td>
@@ -129,7 +152,7 @@ function render() {
         <td>${state.tab === 'dist' ? f2(r.speed) + (r.vmax != null ? `<span class="vm">${t('res.max', { v: r.vmax.toFixed(1) })}</span>` : '') : r.dist == null ? '–' : r.dist.toFixed(1)}</td>
         <td class="sp">${r.split == null ? '' : '+' + r.split.toFixed(3)}</td>
         <td class="tm">${f3(r.time)}</td>${b ? `<td class="dl">${delta(r.time, b.results[r.key]?.time)}</td>` : ''}</tr>`).join('')}</tbody></table>
-    ${hiddenN ? `<button class="linkBtn moreRows" data-act="more">${state.showAll ? t('d.lessRows', { m: metric(state.focus) }) : t('d.moreRows', { n: hiddenN })}</button>` : ''}
+    ${hiddenN ? `<button class="linkBtn moreRows pro" data-act="more">${state.showAll ? t('d.lessRows', { m: metric(state.focus) }) : t('d.moreRows', { n: hiddenN })}</button>` : ''}
       ${b ? `<p class="note">${t('d.vsNote', { no: oRun.no })}</p>` : ''}`
       : `<p class="empty">${t('d.empty')}</p>`}
 
