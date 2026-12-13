@@ -114,7 +114,16 @@
 
     <section class="card">
       <div class="rowhead"><h2 data-i18n="h.history">Sejarah</h2>
-        <div class="histBtns pro"><button id="importBtn" class="ghost" data-i18n="imp.btn">Import</button> <button id="exportCsv" class="ghost" data-i18n="btn.csv">Eksport CSV</button> <button id="clearHist" class="ghost danger" data-i18n="btn.clear">Padam semua</button></div>
+        <button id="hfBtn" class="ghost hfBtn"></button>
+      </div>
+      <div id="hfBox" class="hfBox" hidden>
+        <label><span data-i18n="hf.period">Tempoh</span><select id="hfPeriod"></select></label>
+        <label><span data-i18n="hf.car">Kenderaan</span><select id="hfCar"></select></label>
+        <label><span data-i18n="hf.dev">Peranti</span><select id="hfDev"></select></label>
+        <div class="hfFoot"><span id="hfCount" class="note"></span><button id="hfReset" class="linkBtn" data-i18n="hf.reset">Set semula</button></div>
+      </div>
+      <div class="rowhead pro">
+        <div class="histBtns"><button id="importBtn" class="ghost" data-i18n="imp.btn">Import</button> <button id="exportCsv" class="ghost" data-i18n="btn.csv">Eksport CSV</button> <button id="clearHist" class="ghost danger" data-i18n="btn.clear">Padam semua</button></div>
       </div>
       <div class="seg pro" id="histSeg">
         <button data-hv="metric" class="on" data-i18n="hist.byMetric">Ikut metrik</button>

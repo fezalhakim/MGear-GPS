@@ -97,6 +97,7 @@ const D = {
     'bk.title': 'Fail sandaran', 'bk.hint': 'Simpan semua larian (termasuk graf) dalam satu fail. Buka fail itu di telefon lain untuk pindah data.',
     'bk.save': 'Simpan sandaran', 'bk.load': 'Pulihkan sandaran', 'bk.bad': 'Fail ini bukan sandaran MGear', 'bk.done': '{n} larian dipulihkan',
     'mode.basic': 'Mod Basic: paparan ringkas', 'mode.pro': 'Mod Pro: graf penuh, banding, tukar gear & tetapan lanjutan',
+    'hf.btn': 'Penapis', 'hf.period': 'Tempoh', 'hf.car': 'Kenderaan', 'hf.dev': 'Peranti', 'hf.all': 'Semua', 'hf.today': 'Hari ini', 'hf.d7': '7 hari', 'hf.d30': '30 hari', 'hf.d90': '90 hari', 'hf.noCar': '(tiada nama)', 'hf.other': 'Lain-lain', 'hf.reset': 'Set semula', 'hf.none': 'Tiada larian sepadan dengan penapis.', 'hf.count': '{n} daripada {all} larian',
     'm.1/8 batu': '1/8 batu', 'm.1/4 batu': '1/4 batu'
   },
   en: {
@@ -192,6 +193,7 @@ const D = {
     'bk.title': 'Backup file', 'bk.hint': 'Save all runs (including graphs) in one file. Open that file on another phone to move your data.',
     'bk.save': 'Save backup', 'bk.load': 'Restore backup', 'bk.bad': 'This file is not an MGear backup', 'bk.done': '{n} runs restored',
     'mode.basic': 'Basic mode: simple view', 'mode.pro': 'Pro mode: full graphs, compare, gear shifts & advanced settings',
+    'hf.btn': 'Filter', 'hf.period': 'Period', 'hf.car': 'Vehicle', 'hf.dev': 'Device', 'hf.all': 'All', 'hf.today': 'Today', 'hf.d7': '7 days', 'hf.d30': '30 days', 'hf.d90': '90 days', 'hf.noCar': '(no name)', 'hf.other': 'Other', 'hf.reset': 'Reset', 'hf.none': 'No runs match the filter.', 'hf.count': '{n} of {all} runs',
     'm.1/8 batu': '1/8 mile', 'm.1/4 batu': '1/4 mile'
   },
   id: {
@@ -287,6 +289,7 @@ const D = {
     'bk.title': 'File cadangan', 'bk.hint': 'Simpan semua run (termasuk grafik) dalam satu file. Buka file itu di HP lain untuk memindah data.',
     'bk.save': 'Simpan cadangan', 'bk.load': 'Pulihkan cadangan', 'bk.bad': 'File ini bukan cadangan MGear', 'bk.done': '{n} run dipulihkan',
     'mode.basic': 'Mode Basic: tampilan sederhana', 'mode.pro': 'Mode Pro: grafik lengkap, banding, perpindahan gigi & pengaturan lanjutan',
+    'hf.btn': 'Filter', 'hf.period': 'Periode', 'hf.car': 'Kendaraan', 'hf.dev': 'Perangkat', 'hf.all': 'Semua', 'hf.today': 'Hari ini', 'hf.d7': '7 hari', 'hf.d30': '30 hari', 'hf.d90': '90 hari', 'hf.noCar': '(tanpa nama)', 'hf.other': 'Lainnya', 'hf.reset': 'Reset', 'hf.none': 'Tidak ada run yang cocok dengan filter.', 'hf.count': '{n} dari {all} run',
     'm.1/8 batu': '1/8 mil', 'm.1/4 batu': '1/4 mil'
   },
   zh: {
@@ -382,6 +385,7 @@ const D = {
     'bk.title': '备份文件', 'bk.hint': '把所有测试（包括图表）保存为一个文件，在另一部手机打开即可转移数据。',
     'bk.save': '保存备份', 'bk.load': '恢复备份', 'bk.bad': '此文件不是 MGear 备份', 'bk.done': '已恢复 {n} 次测试',
     'mode.basic': '基础模式：简洁视图', 'mode.pro': '专业模式：完整图表、对比、换挡分析和高级设置',
+    'hf.btn': '筛选', 'hf.period': '时间', 'hf.car': '车辆', 'hf.dev': '设备', 'hf.all': '全部', 'hf.today': '今天', 'hf.d7': '7 天', 'hf.d30': '30 天', 'hf.d90': '90 天', 'hf.noCar': '（未命名）', 'hf.other': '其他', 'hf.reset': '重置', 'hf.none': '没有符合筛选条件的测试。', 'hf.count': '{all} 次中的 {n} 次',
     'm.1/8 batu': '1/8 英里', 'm.1/4 batu': '1/4 英里'
   }
 };

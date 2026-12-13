@@ -491,13 +491,14 @@ const byNo = no => history.find(h => h.no === no);
 const label = h => { const d = new Date(h.at); return `Run ${h.no} · ${d.getDate()}/${d.getMonth() + 1} ${d.toTimeString().slice(0, 5)}`; };
 
 function renderHistory() {
-  rebuildKeys();
+  rebuildKeys(); renderHistFilter();
+  const HL = filteredHist();
   const best = {};
-  for (const h of history) for (const [k, r] of Object.entries(h.results))
+  for (const h of HL) for (const [k, r] of Object.entries(h.results))
     if (!best[k] || r.time < best[k].time) best[k] = r;
   const sh = shownKeys();
   $('best').innerHTML = ALL.filter(k => best[k] && sh.includes(k)).map(k => `<span>${t('best', { k: metric(k) })}: <b>${best[k].time.toFixed(3)} s</b></span>`).join('');
-  $('history').innerHTML = history.length ? history.map((h, i) => {
+  $('history').innerHTML = HL.length ? HL.map((h, i) => {
     const hk = ALL.filter(k => h.results[k]), hs = hk.filter(k => sh.includes(k));
     const vals = (hs.length ? hs : hk).map(k => `${metric(k)} <b>${h.results[k].time.toFixed(3)}</b>`).join(' · ');
     const d = new Date(h.at);
@@ -506,34 +507,79 @@ function renderHistory() {
       <button class="pick a ${cmp.a === h.no ? 'on' : ''}" data-pick="a" data-no="${h.no}" aria-label="${t('aria.pickA')}">A</button>
       <button class="pick b ${cmp.b === h.no ? 'on' : ''}" data-pick="b" data-no="${h.no}" aria-label="${t('aria.pickB')}">B</button>
       <button data-del="${h.no}" aria-label="${t('aria.del')}">×</button></div></li>`;
-  }).join('') : `<li class="empty">${t('hist.empty')} <button class="ghost" data-demo>${t('hist.tryDemo')}</button></li>`;
+  }).join('') : history.length ? `<li class="empty">${t('hf.none')} <button class="ghost" data-hfreset>${t('hf.reset')}</button></li>` : `<li class="empty">${t('hist.empty')} <button class="ghost" data-demo>${t('hist.tryDemo')}</button></li>`;
   renderMetricHist();
   renderCompare();
 }
 
+// ---------- Penapis sejarah (macam Dragy) ----------
+const HF0 = { period: 'all', car: '', dev: '' };
+let hf = { ...HF0, ...(settings.histFilter || {}) };
+function devGroup(h) {
+  const d = (h.device || '').toLowerCase();
+  if (/demo/.test(d)) return 'demo';
+  if (/racebox/.test(d)) return 'racebox';
+  if (/dragy|drg/.test(d)) return 'dragy';
+  if (/pgear/.test(d)) return 'pgear';
+  if (/phone|telefon|gps/.test(d)) return 'phone';
+  return 'other';
+}
+const DEV_LBL = { racebox: () => 'RaceBox', dragy: () => 'Dragy', pgear: () => 'PGear', phone: () => t('dev.phone'), demo: () => 'Demo', other: () => t('hf.other') };
+const PERIOD_MS = { today: 0, d7: 7, d30: 30, d90: 90 };
+function filteredHist() {
+  let from = 0;
+  if (hf.period === 'today') { const d = new Date(); d.setHours(0, 0, 0, 0); from = d.getTime(); }
+  else if (PERIOD_MS[hf.period]) from = Date.now() - PERIOD_MS[hf.period] * 864e5;
+  return history.filter(h => (h.at || 0) >= from
+    && (!hf.car || (hf.car === '-' ? !h.car : h.car === hf.car))
+    && (!hf.dev || devGroup(h) === hf.dev));
+}
+const hfActive = () => (hf.period !== 'all') + !!hf.car + !!hf.dev;
+function renderHistFilter() {
+  const n = hfActive();
+  $('hfBtn').classList.toggle('on', n > 0);
+  $('hfBtn').innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> ${t('hf.btn')}${n ? ` <b>${n}</b>` : ''}`;
+  const opt = (v, l, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`;
+  $('hfPeriod').innerHTML = [['all', t('hf.all')], ['today', t('hf.today')], ['d7', t('hf.d7')], ['d30', t('hf.d30')], ['d90', t('hf.d90')]].map(([v, l]) => opt(v, l, hf.period)).join('');
+  const cars = [...new Set(history.map(h => h.car).filter(Boolean))].sort();
+  $('hfCar').innerHTML = opt('', t('hf.all'), hf.car) + cars.map(c => opt(c, c, hf.car)).join('') + (history.some(h => !h.car) && cars.length ? opt('-', t('hf.noCar'), hf.car) : '');
+  const devs = [...new Set(history.map(devGroup))];
+  $('hfDev').innerHTML = opt('', t('hf.all'), hf.dev) + Object.keys(DEV_LBL).filter(k => devs.includes(k)).map(k => opt(k, DEV_LBL[k](), hf.dev)).join('');
+  const n2 = filteredHist().length;
+  $('hfCount').textContent = t('hf.count', { n: n2, all: history.length });
+}
+function setHf(patch) { hf = { ...hf, ...patch }; settings.histFilter = hf; store.set(SKEY, settings); renderHistory(); }
+$('hfBtn').addEventListener('click', () => { $('hfBox').hidden = !$('hfBox').hidden; });
+$('hfPeriod').addEventListener('change', e => setHf({ period: e.target.value }));
+$('hfCar').addEventListener('change', e => setHf({ car: e.target.value }));
+$('hfDev').addEventListener('change', e => setHf({ dev: e.target.value }));
+$('hfReset').addEventListener('click', () => setHf(HF0));
+document.addEventListener('click', e => { if (e.target.closest('[data-hfreset]')) setHf(HF0); });
+
 // ---------- Sejarah ikut metrik (senarai metrik -> kedudukan run) ----------
-let hv = 'metric', mSel = null, mSort = 'best';
+let hv = 'metric', mSel = null, mSort = 'new'; // lalai: larian terbaru dahulu
 const icon = k => isDistKey(k) ? ICON_DIST : ICON_SPEED;
 const unitLbl = k => isDistKey(k) ? '' : ' ' + t('kmh');
 function renderMetricHist() {
+  const HL = filteredHist();
   if (settings.mode !== 'pro') hv = 'metric'; // Basic: sejarah ikut metrik sahaja (macam Dragy)
   document.querySelectorAll('[data-hv]').forEach(b => b.classList.toggle('on', b.dataset.hv === hv));
   $('allRuns').hidden = hv !== 'all';
   const showMetric = hv === 'metric';
-  if (showMetric && !history.length) { // tiada larian: guna paparan kosong yang sama
-    $('metricList').innerHTML = `<p class="empty">${t('hist.empty')} <button class="ghost" data-demo>${t('hist.tryDemo')}</button></p>`;
+  if (showMetric && !HL.length) { // tiada larian (atau tiada yang sepadan dengan penapis)
+    $('metricList').innerHTML = history.length ? `<p class="empty">${t('hf.none')} <button class="ghost" data-hfreset>${t('hf.reset')}</button></p>` : `<p class="empty">${t('hist.empty')} <button class="ghost" data-demo>${t('hist.tryDemo')}</button></p>`;
     $('metricList').hidden = false; $('metricView').hidden = true; return;
   }
-  if (mSel && !history.some(h => h.results[mSel])) mSel = null;
+  if (mSel && !HL.some(h => h.results[mSel])) mSel = null;
   $('metricList').hidden = !showMetric || !!mSel;
   $('metricView').hidden = !showMetric || !mSel;
   if (!showMetric) return;
   if (!mSel) {
     const sh = shownKeys();
-    const keys = ALL.filter(k => history.some(h => h.results[k]) && (settings.mode === 'pro' || sh.includes(k))) // Basic: metrik pilihan sahaja
+    const keys = ALL.filter(k => HL.some(h => h.results[k]) && (settings.mode === 'pro' || sh.includes(k))) // Basic: metrik pilihan sahaja
       .sort((a, b) => (sh.includes(b) ? 1 : 0) - (sh.includes(a) ? 1 : 0)); // pilihan pengguna di atas
     $('metricList').innerHTML = keys.map(k => {
-      const runs = history.filter(h => h.results[k]);
+      const runs = HL.filter(h => h.results[k]);
       const best = Math.min(...runs.map(h => h.results[k].time));
       return `<button class="mItem" data-metric="${esc(k)}">${icon(k)}<span class="ml"><b>${esc(metric(k))}${unitLbl(k)}</b><small>${t('hist.bestIs', { v: best.toFixed(3) })}</small></span>
         <span class="mc">${t('hist.runs', { n: runs.length })}</span><span class="chev">›</span></button>`;
@@ -541,13 +587,13 @@ function renderMetricHist() {
     return;
   }
   const k = mSel;
-  const runs = history.filter(h => h.results[k]);
+  const runs = HL.filter(h => h.results[k]);
   const best = Math.min(...runs.map(h => h.results[k].time));
   const byBest = [...runs].sort((a, b) => a.results[k].time - b.results[k].time);
   const rankOf = new Map(byBest.map((h, i) => [h.no, i + 1]));
   const list = mSort === 'best' ? byBest : [...runs].sort((a, b) => b.at - a.at);
   $('metricView').innerHTML = `<div class="mvHead"><button class="ghost" data-mback>${t('hist.back')}</button><h3>${esc(metric(k))}${unitLbl(k)}</h3></div>
-    <div class="seg"><button data-msort="best" class="${mSort === 'best' ? 'on' : ''}">${t('hist.sortBest')}</button><button data-msort="new" class="${mSort === 'new' ? 'on' : ''}">${t('hist.sortNew')}</button></div>
+    <div class="seg"><button data-msort="new" class="${mSort === 'new' ? 'on' : ''}">${t('hist.sortNew')}</button><button data-msort="best" class="${mSort === 'best' ? 'on' : ''}">${t('hist.sortBest')}</button></div>
     ${runs.length > 1 ? `<canvas id="mvChart" class="mvChart" width="600" height="200"></canvas><p class="note">${t('hist.trend')}</p>` : ''}
     <ol class="mvList">${list.map(h => {
       const r = h.results[k], rank = rankOf.get(h.no), d = new Date(h.at), dd = r.time - best;
@@ -581,7 +627,7 @@ function drawTrend(runs, k, best) {
 document.querySelectorAll('[data-hv]').forEach(b => b.addEventListener('click', () => { hv = b.dataset.hv; renderMetricHist(); }));
 for (const id of ['metricList', 'metricView']) $(id).addEventListener('click', e => {
   const m = e.target.closest('[data-metric]');
-  if (m) { mSel = m.dataset.metric; mSort = 'best'; renderMetricHist(); $('metricView').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+  if (m) { mSel = m.dataset.metric; mSort = 'new'; renderMetricHist(); $('metricView').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (e.target.closest('[data-mback]')) { mSel = null; renderMetricHist(); return; }
   const so = e.target.closest('[data-msort]'); if (so) { mSort = so.dataset.msort; renderMetricHist(); return; }
   if (e.target.dataset.demo !== undefined) { go('measure'); document.querySelector('[data-dev=sim]').click(); return; }
@@ -909,7 +955,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pgear:lang', updateAwake);
 
 // ---------- Kemas kini app ----------
-const APP_VERSION = '62';
+const APP_VERSION = '63';
 $('appVer').textContent = 'v' + APP_VERSION;
 // ---------- Mod Basic / Pro ----------
 function applyMode() {

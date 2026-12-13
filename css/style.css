@@ -445,3 +445,15 @@ body.basic .pro { display: none !important; }
 .modeSw button.on { background: var(--red, #ff3b30); color: #fff; }
 .langSel[hidden] { display: none; }
 #clEmailToggle[hidden] { display: none; }
+
+/* ---- Penapis sejarah ---- */
+.hfBtn { display: inline-flex; align-items: center; gap: 5px; }
+.hfBtn.on { color: var(--blue); border-color: var(--blue); }
+.hfBtn b { background: var(--blue); color: #fff; border-radius: 99px; font-size: 11px; padding: 0 6px; }
+.hfBox { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 4px 0 12px; padding: 12px; background: #14181d; border: 1px solid var(--line); border-radius: 12px; }
+.hfBox[hidden] { display: none; }
+.hfBox label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--mute); min-width: 0; }
+.hfBox select { background: #1b2027; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 6px; font: inherit; font-size: 13px; min-width: 0; }
+.hfFoot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+.hfFoot .linkBtn { padding: 0; }
+@media (max-width: 380px) { .hfBox { grid-template-columns: 1fr 1fr; } }
