@@ -457,3 +457,23 @@ body.basic .pro { display: none !important; }
 .hfFoot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
 .hfFoot .linkBtn { padding: 0; }
 @media (max-width: 380px) { .hfBox { grid-template-columns: 1fr 1fr; } }
+
+/* ---- Senarai larian ikut metrik (gaya Dragy) ---- */
+.mvHead { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.mvHead h3 { text-align: center; margin: 0; }
+.mvHead [data-mback] { font-size: 22px; padding: 2px 0; }
+.mvTabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); margin-top: 10px; }
+.mvTabs button { background: none; border: 0; border-bottom: 3px solid transparent; color: var(--mute); font: inherit; font-size: 15px; padding: 12px 4px 10px; }
+.mvTabs button.on { color: var(--text); border-bottom-color: var(--blue); font-weight: 700; }
+.mvTabs small { color: var(--mute); font-weight: 400; font-size: 12px; margin-left: 2px; }
+.mvTgt { display: block; margin: 6px 0 4px auto; font-size: 12px; }
+.dgList { list-style: none; padding: 0; margin: 0; }
+.dgRow { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+.dgMain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 14px 2px; cursor: pointer; }
+.dgMain .n { color: var(--mute); font-size: 14px; min-width: 28px; font-variant-numeric: tabular-nums; }
+.dgMain .dt { flex: 1; min-width: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+.dgMain .dt small { display: block; color: var(--mute); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dgMain .tv { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dgMain .tv small { font-size: 12px; font-weight: 400; color: var(--mute); margin-left: 2px; }
+.dgMain .tv.best { color: var(--green); }
+.dgMain .chev { color: var(--mute); font-size: 20px; }

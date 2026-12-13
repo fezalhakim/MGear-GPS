@@ -577,11 +577,11 @@ function renderMetricHist() {
   if (!mSel) {
     const sh = shownKeys();
     const keys = ALL.filter(k => HL.some(h => h.results[k]) && (settings.mode === 'pro' || sh.includes(k))) // Basic: metrik pilihan sahaja
-      .sort((a, b) => (sh.includes(b) ? 1 : 0) - (sh.includes(a) ? 1 : 0)); // pilihan pengguna di atas
+      .sort((a, b) => (isDistKey(a) - isDistKey(b)) || (ALL.indexOf(a) - ALL.indexOf(b))); // macam Dragy: kelajuan dahulu, kemudian jarak
     $('metricList').innerHTML = keys.map(k => {
       const runs = HL.filter(h => h.results[k]);
       const best = Math.min(...runs.map(h => h.results[k].time));
-      return `<button class="mItem" data-metric="${esc(k)}">${icon(k)}<span class="ml"><b>${esc(metric(k))}${unitLbl(k)}</b><small>${t('hist.bestIs', { v: best.toFixed(3) })}</small></span>
+      return `<button class="mItem" data-metric="${esc(k)}">${icon(k)}<span class="ml"><b>${esc(metric(k))}${unitLbl(k)}</b><small class="pro">${t('hist.bestIs', { v: best.toFixed(3) })}</small></span>
         <span class="mc">${t('hist.runs', { n: runs.length })}</span><span class="chev">›</span></button>`;
     }).join('');
     return;
@@ -589,21 +589,38 @@ function renderMetricHist() {
   const k = mSel;
   const runs = HL.filter(h => h.results[k]);
   const best = Math.min(...runs.map(h => h.results[k].time));
-  const byBest = [...runs].sort((a, b) => a.results[k].time - b.results[k].time);
-  const rankOf = new Map(byBest.map((h, i) => [h.no, i + 1]));
-  const list = mSort === 'best' ? byBest : [...runs].sort((a, b) => b.at - a.at);
-  $('metricView').innerHTML = `<div class="mvHead"><button class="ghost" data-mback>${t('hist.back')}</button><h3>${esc(metric(k))}${unitLbl(k)}</h3></div>
-    <div class="seg"><button data-msort="new" class="${mSort === 'new' ? 'on' : ''}">${t('hist.sortNew')}</button><button data-msort="best" class="${mSort === 'best' ? 'on' : ''}">${t('hist.sortBest')}</button></div>
-    ${runs.length > 1 ? `<canvas id="mvChart" class="mvChart" width="600" height="200"></canvas><p class="note">${t('hist.trend')}</p>` : ''}
-    <ol class="mvList">${list.map(h => {
-      const r = h.results[k], rank = rankOf.get(h.no), d = new Date(h.at), dd = r.time - best;
-      const extra = r.trap != null ? ` · @ ${r.trap.toFixed(1)} ${t('kmh')}` : r.dist != null ? ` · ${r.dist.toFixed(1)} m` : '';
-      return `<li class="mRow ${rank === 1 ? 'top' : ''}"><span class="rank">${rank === 1 ? '🏆' : '#' + rank}</span>
-        <div class="mi" data-open="${h.no}"><b>${r.time.toFixed(3)}<i>s</i></b><small>Run ${h.no}${h.imported ? ' · ' + t('imp.tag') + ' ' + esc(h.device) : ''} · ${d.toLocaleDateString(locale())} ${d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}${extra}${h.car ? ' · ' + esc(h.car) : ''}</small></div>
-        <span class="dlt">${rank === 1 ? t('hist.top') : '+' + dd.toFixed(3)}</span>
+  // sasaran (macam Dragy "Under 6.85s"): larian bawah sasaran vs lain-lain
+  const tgt = mTarget(k, best);
+  const good = runs.filter(h => h.results[k].time <= tgt + 1e-9), other = runs.filter(h => h.results[k].time > tgt + 1e-9);
+  if (mTab === 'other' && !other.length) mTab = 'good';
+  const shown = mTab === 'good' ? good : other;
+  const list = mSort === 'best' ? [...shown].sort((a, b) => a.results[k].time - b.results[k].time) : [...shown].sort((a, b) => b.at - a.at);
+  const p2 = n => String(n).padStart(2, '0');
+  const fmt = d => `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  $('metricView').innerHTML = `<div class="mvHead"><button class="ghost" data-mback aria-label="${t('hist.back')}">‹</button><h3>${esc(metric(k))}${unitLbl(k)}</h3><span></span></div>
+    <div class="mvTabs">
+      <button data-mtab="good" class="${mTab === 'good' ? 'on' : ''}">${t('hist.under', { v: tgt.toFixed(2) })} <small>${good.length}</small></button>
+      <button data-mtab="other" class="${mTab === 'other' ? 'on' : ''}">${t('hist.other')} <small>${other.length}</small></button>
+    </div>
+    <button class="linkBtn mvTgt" data-mtgt>✎ ${t('hist.setTarget')}</button>
+    <div class="pro">
+      <div class="seg"><button data-msort="new" class="${mSort === 'new' ? 'on' : ''}">${t('hist.sortNew')}</button><button data-msort="best" class="${mSort === 'best' ? 'on' : ''}">${t('hist.sortBest')}</button></div>
+      ${runs.length > 1 ? `<canvas id="mvChart" class="mvChart" width="600" height="200"></canvas><p class="note">${t('hist.trend')}</p>` : ''}
+    </div>
+    ${list.length ? `<ol class="dgList">${list.map((h, i) => {
+      const r = h.results[k], isBest = Math.abs(r.time - best) < 1e-9;
+      const at = r.trap != null ? `@${r.trap.toFixed(2)}` : r.dist != null ? `@${r.dist.toFixed(1)}m` : '';
+      return `<li class="dgRow"><div class="dgMain" data-open="${h.no}"><span class="n">${i + 1}、</span><span class="dt">${fmt(new Date(h.at))}${h.car ? `<small>${esc(h.car)}</small>` : h.imported ? `<small>${t('imp.tag')} ${esc(h.device)}</small>` : ''}</span>
+        <span class="tv ${isBest ? 'best' : ''}">${r.time.toFixed(3)}s<small>${at}</small></span><span class="chev">›</span></div>
         <span class="acts pro"><button class="a ${cmp.a === h.no ? 'on' : ''}" data-pick="a" data-no="${h.no}" aria-label="${t('aria.pickA')}">A</button><button class="b ${cmp.b === h.no ? 'on' : ''}" data-pick="b" data-no="${h.no}" aria-label="${t('aria.pickB')}">B</button></span></li>`;
-    }).join('')}</ol>`;
+    }).join('')}</ol>` : `<p class="empty">${t('hist.noneHere')}</p>`}`;
   if (runs.length > 1) drawTrend(runs, k, best);
+}
+let mTab = 'good';
+function mTarget(k, best) {
+  const v = settings.mTarget?.[k];
+  if (v > 0) return v;
+  return Math.ceil(best * 1.07 / 0.05) * 0.05; // lalai: terbaik + 7%, dibundarkan ke 0.05 s
 }
 function drawTrend(runs, k, best) {
   const c = $('mvChart'), x = c.getContext('2d'), w = c.width, h = c.height, L = 46, R = 14, T = 16, B = 26;
@@ -627,9 +644,18 @@ function drawTrend(runs, k, best) {
 document.querySelectorAll('[data-hv]').forEach(b => b.addEventListener('click', () => { hv = b.dataset.hv; renderMetricHist(); }));
 for (const id of ['metricList', 'metricView']) $(id).addEventListener('click', e => {
   const m = e.target.closest('[data-metric]');
-  if (m) { mSel = m.dataset.metric; mSort = 'new'; renderMetricHist(); $('metricView').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+  if (m) { mSel = m.dataset.metric; mSort = 'new'; mTab = 'good'; renderMetricHist(); $('metricView').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (e.target.closest('[data-mback]')) { mSel = null; renderMetricHist(); return; }
   const so = e.target.closest('[data-msort]'); if (so) { mSort = so.dataset.msort; renderMetricHist(); return; }
+  const mt = e.target.closest('[data-mtab]'); if (mt) { mTab = mt.dataset.mtab; renderMetricHist(); return; }
+  if (e.target.closest('[data-mtgt]')) {
+    const runs = filteredHist().filter(h => h.results[mSel]); if (!runs.length) return;
+    const cur = mTarget(mSel, Math.min(...runs.map(h => h.results[mSel].time)));
+    const v = prompt(t('hist.targetAsk', { k: metric(mSel) }), cur.toFixed(2)); if (v == null) return;
+    const n = parseFloat(String(v).replace(',', '.'));
+    settings.mTarget = { ...(settings.mTarget || {}) }; if (n > 0) settings.mTarget[mSel] = n; else delete settings.mTarget[mSel];
+    store.set(SKEY, settings); renderMetricHist(); return;
+  }
   if (e.target.dataset.demo !== undefined) { go('measure'); document.querySelector('[data-dev=sim]').click(); return; }
   const pk = e.target.closest('[data-pick]');
   if (pk) { cmp[pk.dataset.pick] = +pk.dataset.no; renderHistory(); $('compareCard').scrollIntoView({ behavior: 'smooth' }); return; }
@@ -955,7 +981,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pgear:lang', updateAwake);
 
 // ---------- Kemas kini app ----------
-const APP_VERSION = '63';
+const APP_VERSION = '64';
 $('appVer').textContent = 'v' + APP_VERSION;
 // ---------- Mod Basic / Pro ----------
 function applyMode() {
