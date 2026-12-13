@@ -389,15 +389,22 @@ function draw(c, d) {
     }
   }
   // penanda tukar gear
+  // label tukar gear: disusun bertingkat (sehingga 3 baris) supaya tidak bertindih
+  const rowEnd = [-1e9, -1e9, -1e9];
   a.shifts.forEach((g, i) => {
     if (g[xk] < v0 || g[xk] > v1 || !show.v) return;
     const gx = X(g[xk]);
-    x.strokeStyle = COL.shift; x.lineWidth = 2; x.setLineDash([3, 4]);
-    x.beginPath(); x.moveTo(gx, T + 24); x.lineTo(gx, T + h); x.stroke(); x.setLineDash([]);
-    x.fillStyle = COL.shift; x.beginPath(); x.arc(gx, Yv(g.v), 5, 0, Math.PI * 2); x.fill();
     const lbl = `${i + 1}→${i + 2}`; x.font = 'bold 16px system-ui'; x.textAlign = 'center';
     const tw = x.measureText(lbl).width + 10;
-    x.fillRect(gx - tw / 2, T + 2, tw, 22); x.fillStyle = '#0b0d10'; x.fillText(lbl, gx, T + 19);
+    const lx = Math.min(Math.max(gx, L + tw / 2), L + w - tw / 2);        // kekal dalam kotak graf
+    let row = rowEnd.findIndex(e => lx - tw / 2 > e + 3);
+    if (row < 0) row = rowEnd.indexOf(Math.min(...rowEnd));
+    rowEnd[row] = lx + tw / 2;
+    const ly = T + 2 + row * 25;
+    x.strokeStyle = COL.shift; x.lineWidth = 2; x.setLineDash([3, 4]);
+    x.beginPath(); x.moveTo(gx, ly + 22); x.lineTo(gx, T + h); x.stroke(); x.setLineDash([]);
+    x.fillStyle = COL.shift; x.beginPath(); x.arc(gx, Yv(g.v), 5, 0, Math.PI * 2); x.fill();
+    x.fillRect(lx - tw / 2, ly, tw, 22); x.fillStyle = '#0b0d10'; x.fillText(lbl, lx, ly + 17);
   });
   // kursor
   const cur = state.cursor;
