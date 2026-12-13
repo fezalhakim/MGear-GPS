@@ -437,3 +437,11 @@ main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   background: #fff; color: #1f1f1f; border: 0; border-radius: 10px; font-size: 15px; font-weight: 600; }
 .gBtn:disabled { opacity: .6; }
 #clEmailToggle { display: block; margin: 6px auto 4px; }
+
+/* ---- Mod Basic / Pro ---- */
+body.basic .pro { display: none !important; }
+.modeSw { display: flex; background: #1b2027; border: 1px solid var(--line); border-radius: 99px; padding: 2px; }
+.modeSw button { background: none; border: 0; color: var(--mute); font: inherit; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+.modeSw button.on { background: var(--red, #ff3b30); color: #fff; }
+.langSel[hidden] { display: none; }
+#clEmailToggle[hidden] { display: none; }

@@ -32,7 +32,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storan tidak tersedia */ } }
 };
 
-let conn = null, history = store.get(HKEY, []), settings = { rollout: true, keepAwake: true, tempC: true, shown: null, anyBle: false, speak: true, weather: true, driver: '', car: '', lang: detectLang(), customDist: [], customSpeed: [], lockSplits: ['60ft', '330ft', '1/8 batu'], ...store.get(SKEY, {}) };
+let conn = null, history = store.get(HKEY, []), settings = { rollout: true, keepAwake: true, tempC: true, shown: null, mode: 'basic', anyBle: false, speak: true, weather: true, driver: '', car: '', lang: detectLang(), customDist: [], customSpeed: [], lockSplits: ['60ft', '330ft', '1/8 batu'], ...store.get(SKEY, {}) };
 setCustomSpeed(settings.customSpeed);
 setLang(settings.lang);
 // Rollout 1 kaki ON secara lalai. Hanya ikut nilai tersimpan jika pengguna sendiri pernah menukarnya
@@ -516,6 +516,7 @@ let hv = 'metric', mSel = null, mSort = 'best';
 const icon = k => isDistKey(k) ? ICON_DIST : ICON_SPEED;
 const unitLbl = k => isDistKey(k) ? '' : ' ' + t('kmh');
 function renderMetricHist() {
+  if (settings.mode !== 'pro') hv = 'metric'; // Basic: sejarah ikut metrik sahaja (macam Dragy)
   document.querySelectorAll('[data-hv]').forEach(b => b.classList.toggle('on', b.dataset.hv === hv));
   $('allRuns').hidden = hv !== 'all';
   const showMetric = hv === 'metric';
@@ -529,7 +530,7 @@ function renderMetricHist() {
   if (!showMetric) return;
   if (!mSel) {
     const sh = shownKeys();
-    const keys = ALL.filter(k => history.some(h => h.results[k]))
+    const keys = ALL.filter(k => history.some(h => h.results[k]) && (settings.mode === 'pro' || sh.includes(k))) // Basic: metrik pilihan sahaja
       .sort((a, b) => (sh.includes(b) ? 1 : 0) - (sh.includes(a) ? 1 : 0)); // pilihan pengguna di atas
     $('metricList').innerHTML = keys.map(k => {
       const runs = history.filter(h => h.results[k]);
@@ -554,7 +555,7 @@ function renderMetricHist() {
       return `<li class="mRow ${rank === 1 ? 'top' : ''}"><span class="rank">${rank === 1 ? '🏆' : '#' + rank}</span>
         <div class="mi" data-open="${h.no}"><b>${r.time.toFixed(3)}<i>s</i></b><small>Run ${h.no}${h.imported ? ' · ' + t('imp.tag') + ' ' + esc(h.device) : ''} · ${d.toLocaleDateString(locale())} ${d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}${extra}${h.car ? ' · ' + esc(h.car) : ''}</small></div>
         <span class="dlt">${rank === 1 ? t('hist.top') : '+' + dd.toFixed(3)}</span>
-        <span class="acts"><button class="a ${cmp.a === h.no ? 'on' : ''}" data-pick="a" data-no="${h.no}" aria-label="${t('aria.pickA')}">A</button><button class="b ${cmp.b === h.no ? 'on' : ''}" data-pick="b" data-no="${h.no}" aria-label="${t('aria.pickB')}">B</button></span></li>`;
+        <span class="acts pro"><button class="a ${cmp.a === h.no ? 'on' : ''}" data-pick="a" data-no="${h.no}" aria-label="${t('aria.pickA')}">A</button><button class="b ${cmp.b === h.no ? 'on' : ''}" data-pick="b" data-no="${h.no}" aria-label="${t('aria.pickB')}">B</button></span></li>`;
     }).join('')}</ol>`;
   if (runs.length > 1) drawTrend(runs, k, best);
 }
@@ -908,8 +909,20 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('pgear:lang', updateAwake);
 
 // ---------- Kemas kini app ----------
-const APP_VERSION = '61';
+const APP_VERSION = '62';
 $('appVer').textContent = 'v' + APP_VERSION;
+// ---------- Mod Basic / Pro ----------
+function applyMode() {
+  const pro = settings.mode === 'pro';
+  document.body.classList.toggle('basic', !pro);
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === (pro ? 'pro' : 'basic')));
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+  if (settings.mode === b.dataset.mode) return;
+  settings.mode = b.dataset.mode; store.set(SKEY, settings);
+  applyMode(); renderHistory(); toast(t('mode.' + settings.mode));
+}));
+applyMode();
 if (ensureIds(history)) persistLocal();
 renderCloud();
 if (cloudMeta().signed) startCloud();

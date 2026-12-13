@@ -34,7 +34,7 @@
 <body>
   <header class="top">
     <div class="brand"><img src="icons/mark.svg" alt="MGear GPS"><span class="bt"><span>M<b>GEAR</b></span><small>GPS · by MB Performance</small></span></div>
-    <div class="topR"><select id="langTop" class="langSel" aria-label="Language"></select><div id="conn" class="pill off" data-i18n="conn.off">Tidak bersambung</div></div>
+    <div class="topR"><div class="modeSw" role="group" aria-label="Mode"><button data-mode="basic">Basic</button><button data-mode="pro">Pro</button></div><select id="langTop" class="langSel" hidden aria-label="Language"></select><div id="conn" class="pill off" data-i18n="conn.off">Tidak bersambung</div></div>
   </header>
 
   <div id="installBar" class="installBar" hidden>
@@ -84,7 +84,7 @@
         </div>
         <button id="resetMax" class="ghost" data-i18n="btn.reset">Set semula</button>
       </div>
-      <div id="awake" class="awake" hidden></div>
+      <div class="pro"><div id="awake" class="awake" hidden></div></div>
       <div class="steps" id="steps">
         <span id="stepConn" class="ok"><i></i><em data-i18n="step.conn">Bersambung</em></span>
         <span id="stepGps"><i></i><em data-i18n="step.gps">GPS kuat</em></span>
@@ -98,7 +98,7 @@
         <div><small data-i18n="st.rate">Kadar</small><b id="hz">-</b></div>
         <div><small data-i18n="st.bat">Bateri</small><b id="bat">-</b></div>
       </div>
-      <div class="viz">
+      <div class="viz pro">
         <canvas id="gmeter" width="300" height="300" aria-label="G-meter"></canvas>
         <canvas id="chart" width="600" height="300" aria-label="Graf kelajuan"></canvas>
       </div>
@@ -114,9 +114,9 @@
 
     <section class="card">
       <div class="rowhead"><h2 data-i18n="h.history">Sejarah</h2>
-        <div class="histBtns"><button id="importBtn" class="ghost" data-i18n="imp.btn">Import</button> <button id="exportCsv" class="ghost" data-i18n="btn.csv">Eksport CSV</button> <button id="clearHist" class="ghost danger" data-i18n="btn.clear">Padam semua</button></div>
+        <div class="histBtns pro"><button id="importBtn" class="ghost" data-i18n="imp.btn">Import</button> <button id="exportCsv" class="ghost" data-i18n="btn.csv">Eksport CSV</button> <button id="clearHist" class="ghost danger" data-i18n="btn.clear">Padam semua</button></div>
       </div>
-      <div class="seg" id="histSeg">
+      <div class="seg pro" id="histSeg">
         <button data-hv="metric" class="on" data-i18n="hist.byMetric">Ikut metrik</button>
         <button data-hv="all" data-i18n="hist.all">Semua larian</button>
       </div>
@@ -128,7 +128,7 @@
       </div>
     </section>
 
-    <section class="card" id="compareCard">
+    <section class="card pro" id="compareCard">
       <h2 data-i18n="h.compare">Banding larian</h2>
       <div class="cmpSel">
         <label><span class="tag a">A</span><select id="cmpA" aria-label="Larian A"></select></label>
@@ -163,9 +163,11 @@
         <div class="row2"><button id="clSync" class="ghost" data-i18n="cl.syncNow">Segerak sekarang</button><button id="clOut" class="ghost danger" data-i18n="cl.logout">Log keluar</button></div>
       </div>
       <p class="note" id="clNotReady" hidden data-i18n="cl.notReady"></p>
+      <div class="pro">
       <h3 class="clSub" data-i18n="bk.title">Fail sandaran</h3>
       <p class="note" data-i18n="bk.hint"></p>
       <div class="row2"><button id="bkSave" class="ghost" data-i18n="bk.save">Simpan sandaran</button><button id="bkLoad" class="ghost" data-i18n="bk.load">Pulihkan sandaran</button></div>
+      </div>
       <input id="bkFile" type="file" accept=".json,application/json" hidden>
     </section>
     <section class="card">
@@ -174,7 +176,7 @@
       <div id="shownList" class="shownList"></div>
     </section>
 
-    <section class="card">
+    <section class="card pro">
       <h2 data-i18n="set.lock">Skrin kunci</h2>
       <p class="note" data-i18n="set.lockHint"></p>
       <div id="lockPick" class="lockPick"></div>
@@ -187,7 +189,7 @@
         <label><span data-i18n="set.driver">Nama pemandu</span><input id="driver" maxlength="30" data-i18n-ph="ph.driver"></label>
         <label><span data-i18n="set.car">Kereta</span><input id="car" maxlength="40" data-i18n-ph="ph.car"></label>
       </div>
-      <div class="cdBox" id="cdBox">
+      <div class="cdBox pro" id="cdBox">
         <div class="cdTitle" data-i18n="set.custom"></div>
         <div class="cdRow">
           <input id="cdVal" type="number" inputmode="decimal" min="0" step="any" placeholder="500" aria-label="Distance">
@@ -197,7 +199,7 @@
         <div id="cdList" class="cdList"></div>
         <p class="note" data-i18n="set.customHint"></p>
       </div>
-      <div class="cdBox" id="csBox">
+      <div class="cdBox pro" id="csBox">
         <div class="cdTitle" data-i18n="set.customSpeed">Kelajuan tersuai</div>
         <div class="cdRow csRow">
           <input id="csFrom" type="number" inputmode="numeric" min="0" max="450" step="1" placeholder="0" aria-label="From km/h">
@@ -210,10 +212,10 @@
       </div>
       <label class="toggle"><input type="checkbox" id="rollout" checked><span data-i18n="set.rollout"></span></label>
       <label class="toggle"><input type="checkbox" id="tempC" checked><span data-i18n="set.tempC"></span></label>
-      <label class="toggle"><input type="checkbox" id="keepAwake" checked><span data-i18n="set.keepAwake"></span></label>
-      <label class="toggle"><input type="checkbox" id="anyBle"><span data-i18n="set.anyBle"></span></label>
+      <label class="toggle pro"><input type="checkbox" id="keepAwake" checked><span data-i18n="set.keepAwake"></span></label>
+      <label class="toggle pro"><input type="checkbox" id="anyBle"><span data-i18n="set.anyBle"></span></label>
       <label class="toggle"><input type="checkbox" id="speak" checked><span data-i18n="set.speak"></span></label>
-      <label class="toggle"><input type="checkbox" id="weather" checked><span data-i18n="set.weather"></span></label>
+      <label class="toggle pro"><input type="checkbox" id="weather" checked><span data-i18n="set.weather"></span></label>
     </section>
 
     <button id="showGuide" class="ghost wide" data-i18n="set.guide"></button>

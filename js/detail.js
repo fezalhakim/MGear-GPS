@@ -63,7 +63,7 @@ function render() {
 
     <div class="chips">${keys.map(k => `<button data-focus="${esc(k)}" class="${k === state.focus ? 'on' : ''}">${esc(metric(k))}</button>`).join('')}</div>
 
-    <div class="cmpPick">
+    <div class="cmpPick pro">
       <label for="dCmp">${t('d.cmpWith')}</label>
       <select id="dCmp"><option value="">${t('d.none')}</option>${others.map(h => {
         const dt = new Date(h.at);
@@ -73,29 +73,29 @@ function render() {
 
     <div class="dchart">
       <div class="axisSw"><button data-x="t" class="${state.xAxis === 't' ? 'on' : ''}">${t('axis.time')}</button><button data-x="d" class="${state.xAxis === 'd' ? 'on' : ''}">${t('axis.dist')}</button></div>
-      <div class="legend lgToggle">
+      <div class="legend lgToggle pro">
         ${[['v', COL.v, t('d.lgV')], ['g', COL.g, t('d.lgG')], ['alt', COL.alt, t('d.lgAlt')]].map(([k, c, l]) =>
           `<button data-series="${k}" class="${state.show[k] ? '' : 'off'}" style="--c:${c}">${l}</button>`).join('')}
         ${a.shifts.length ? `<span style="--c:${COL.shift}">${t('d.lgShift')}</span>` : ''}
       </div>
       ${b ? `<div class="legend lgRuns"><span class="solid" style="--c:#c3cad3">Run ${run.no}</span><span class="dash" style="--c:#c3cad3">Run ${oRun.no}</span></div>` : ''}
-      <div class="zoomBar">
+      <div class="zoomBar pro">
         <button data-zoom="left" aria-label="◀">◀</button><button data-zoom="out" aria-label="−">−</button>
         <span id="zoomLbl" class="zoomLbl"></span>
         <button data-zoom="in" aria-label="+">＋</button><button data-zoom="right" aria-label="▶">▶</button>
         <button data-zoom="reset" aria-label="↺">↺</button>
       </div>
       <canvas id="dCanvas" width="700" height="440" aria-label="Graf larian"></canvas>
-      <div id="readout" class="readout"></div>
+      <div id="readout" class="readout pro"></div>
     </div>
 
-    ${a.shifts.length ? `<h4 class="sub">${t('d.shifts')}</h4><table class="splits gears"><thead><tr>
+    ${a.shifts.length ? `<div class="pro"><h4 class="sub">${t('d.shifts')}</h4><table class="splits gears"><thead><tr>
       <th>${t('d.gear')}</th><th>${t('d.distM')}</th><th>${t('d.speedKmh')}</th><th>${t('d.timeS')}</th>${b ? `<th>Run ${oRun.no}</th>` : `<th>${t('d.gLost')}</th>`}</tr></thead>
       <tbody>${a.shifts.map((g, i) => { const o = b?.shifts[i]; return `<tr><td><span class="gearTag">${i + 1}→${i + 2}</span></td><td>${g.d.toFixed(1)}</td>
         <td>${g.v.toFixed(1)}</td><td>${g.t.toFixed(3)}</td>${b
           ? `<td class="oth">${o ? `<span class="nw">${o.d.toFixed(0)} m · ${o.v.toFixed(0)}</span><br><span class="dm">(${g.d < o.d ? '−' : '+'}${Math.abs(g.d - o.d).toFixed(0)} m)</span>` : '–'}</td>`
-          : `<td class="g">−${g.drop.toFixed(2)}g · ${g.dur.toFixed(2)}s</td>`}</tr>`; }).join('')}</tbody></table>`
-      : a.hasRaw ? `<p class="note">${t('d.noShift')}</p>` : ''}
+          : `<td class="g">−${g.drop.toFixed(2)}g · ${g.dur.toFixed(2)}s</td>`}</tr>`; }).join('')}</tbody></table></div>`
+      : a.hasRaw ? `<p class="note pro">${t('d.noShift')}</p>` : ''}
 
     <div class="tabs">
       <button data-tab="dist" class="${state.tab === 'dist' ? 'on' : ''}">${t('d.tabDist')}</button>
@@ -114,12 +114,12 @@ function render() {
       : `<p class="empty">${t('d.empty')}</p>`}
 
     <div class="dfoot">
-      <label class="toggle"><input type="checkbox" id="dRoll" ${state.rollout ? 'checked' : ''} ${a.hasRaw && !run.imported ? '' : 'disabled'}>
+      <label class="toggle pro"><input type="checkbox" id="dRoll" ${state.rollout ? 'checked' : ''} ${a.hasRaw && !run.imported ? '' : 'disabled'}>
         <span>${t('d.rollout')}</span></label>
       <span class="note">${d.toLocaleDateString(locale())} ${d.toLocaleTimeString(locale())} · ${esc(run.device)}</span>
     </div>
     ${a.hasRaw ? (run.graphFromShot ? `<p class="note">${t('d.fromShot')}</p>` : '') : `<p class="note">${run.imported ? t('imp.noGraph') : t('d.old')}</p>`}
-    <p class="note">${esc(t('d.note'))}</p>
+    <p class="note pro">${esc(t('d.note'))}</p>
   </div>`;
 
   // graf interaktif: set semula zoom/kursor bila paksi, metrik atau pembanding bertukar

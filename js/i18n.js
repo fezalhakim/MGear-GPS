@@ -96,6 +96,7 @@ const D = {
     'cl.e.email': 'E-mel tidak sah', 'cl.e.net': 'Tiada sambungan internet', 'cl.e.other': 'Ralat: {msg}',
     'bk.title': 'Fail sandaran', 'bk.hint': 'Simpan semua larian (termasuk graf) dalam satu fail. Buka fail itu di telefon lain untuk pindah data.',
     'bk.save': 'Simpan sandaran', 'bk.load': 'Pulihkan sandaran', 'bk.bad': 'Fail ini bukan sandaran MGear', 'bk.done': '{n} larian dipulihkan',
+    'mode.basic': 'Mod Basic: paparan ringkas', 'mode.pro': 'Mod Pro: graf penuh, banding, tukar gear & tetapan lanjutan',
     'm.1/8 batu': '1/8 batu', 'm.1/4 batu': '1/4 batu'
   },
   en: {
@@ -190,6 +191,7 @@ const D = {
     'cl.e.email': 'Invalid email', 'cl.e.net': 'No internet connection', 'cl.e.other': 'Error: {msg}',
     'bk.title': 'Backup file', 'bk.hint': 'Save all runs (including graphs) in one file. Open that file on another phone to move your data.',
     'bk.save': 'Save backup', 'bk.load': 'Restore backup', 'bk.bad': 'This file is not an MGear backup', 'bk.done': '{n} runs restored',
+    'mode.basic': 'Basic mode: simple view', 'mode.pro': 'Pro mode: full graphs, compare, gear shifts & advanced settings',
     'm.1/8 batu': '1/8 mile', 'm.1/4 batu': '1/4 mile'
   },
   id: {
@@ -284,6 +286,7 @@ const D = {
     'cl.e.email': 'Email tidak valid', 'cl.e.net': 'Tidak ada koneksi internet', 'cl.e.other': 'Galat: {msg}',
     'bk.title': 'File cadangan', 'bk.hint': 'Simpan semua run (termasuk grafik) dalam satu file. Buka file itu di HP lain untuk memindah data.',
     'bk.save': 'Simpan cadangan', 'bk.load': 'Pulihkan cadangan', 'bk.bad': 'File ini bukan cadangan MGear', 'bk.done': '{n} run dipulihkan',
+    'mode.basic': 'Mode Basic: tampilan sederhana', 'mode.pro': 'Mode Pro: grafik lengkap, banding, perpindahan gigi & pengaturan lanjutan',
     'm.1/8 batu': '1/8 mil', 'm.1/4 batu': '1/4 mil'
   },
   zh: {
@@ -378,6 +381,7 @@ const D = {
     'cl.e.email': '电子邮件无效', 'cl.e.net': '无网络连接', 'cl.e.other': '错误：{msg}',
     'bk.title': '备份文件', 'bk.hint': '把所有测试（包括图表）保存为一个文件，在另一部手机打开即可转移数据。',
     'bk.save': '保存备份', 'bk.load': '恢复备份', 'bk.bad': '此文件不是 MGear 备份', 'bk.done': '已恢复 {n} 次测试',
+    'mode.basic': '基础模式：简洁视图', 'mode.pro': '专业模式：完整图表、对比、换挡分析和高级设置',
     'm.1/8 batu': '1/8 英里', 'm.1/4 batu': '1/4 英里'
   }
 };
