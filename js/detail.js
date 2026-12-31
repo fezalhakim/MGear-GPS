@@ -1,6 +1,9 @@
 // Skrin "Butiran larian": ringkasan, graf G/ketinggian/kelajuan, jadual split, togol rollout.
 import { analyze } from './analysis.js';
 import { makeDistTargets, isDistKey } from './perf.js';
+import { parseSlipText } from './slip.js';
+import { slipPut, slipGet, slipDel, shrinkImage } from './slipstore.js';
+import { ocrImage } from './ocrimport.js';
 import { t, metric, locale } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -152,6 +155,7 @@ function render() {
       ${b ? `<p class="note">${t('d.vsNote', { no: oRun.no })}</p>` : ''}`
       : `<p class="empty">${t('d.empty')}</p>`}
 
+    ${slipHtml(a)}
     ${a.shifts.length && state.show.shift ? `<div class="pro"><h4 class="sub">${t('d.shifts')}</h4><table class="splits gears"><thead><tr>
       <th>${t('d.gear')}</th><th>${t('d.distM')}</th><th>${t('d.speedKmh')}</th><th>${t('d.timeS')}</th>${b ? `<th>Run ${oRun.no}</th>` : `<th>${t('d.gLost')}</th>`}</tr></thead>
       <tbody>${a.shifts.map((g, i) => { if (!state.showAll && limD != null && g.d > limD + 0.5) return ''; const o = b?.shifts[i]; return `<tr><td><span class="gearTag">${i + 1}→${i + 2}</span></td><td>${g.d.toFixed(1)}</td>
@@ -193,6 +197,7 @@ function render() {
   const dSh = el.querySelector('#dShift');
   if (dSh) dSh.onchange = e => { state.show.shift = e.target.checked; try { localStorage.setItem('mgear.showShift', e.target.checked ? '1' : '0'); } catch {} render(); };
   el.querySelector('#dRoll').onchange = e => { state.rollout = e.target.checked; render(); };
+  bindSlip(el, run);
   el.querySelector('#dCar').onchange = e => { run.car = e.target.value.trim(); state.onChange(); };
 }
 
@@ -432,3 +437,77 @@ function draw(c, d) {
 }
 
 function niceMax(v) { const st = v > 150 ? 50 : v > 60 ? 20 : 10; return Math.max(st, Math.ceil((v * 1.05) / st) * st); }
+
+
+// ---------- Slip masa dragstrip (Portatree): gambar + bacaan nombor, banding dengan masa app ----------
+const slipId = run => 'slip-' + (run.id || 'no' + run.no);
+const SLIP_ORDER = ['60ft', '330ft', '1/8 batu', '1000ft', '1/4 batu'];
+function slipHtml(a) {
+  const run = state.run, sl = run.slip, busy = state.slipBusy, pick = state.slipPick;
+  let body;
+  if (busy) body = `<p class="slipMsg">⏳ ${esc(busy)}</p>`;
+  else if (pick) body = `<p class="slipMsg">${t('slip.pickLane')}</p><div class="slipLanes">${pick.lanes.map((L, i) =>
+      `<button data-slane="${i}"><b>${i ? t('slip.right') : t('slip.left')}</b><small>${['1/8 batu', '1/4 batu', '60ft'].filter(k => L.results[k]).map(k => esc(metric(k)) + ' ' + f3(L.results[k].time)).join(' · ') || '–'}</small></button>`).join('')}</div>`;
+  else if (sl) {
+    const keys = SLIP_ORDER.filter(k => sl.results?.[k]);
+    const rows = keys.map(k => {
+      const mine = a.results[k]?.time, slp = sl.results[k].time, d = mine != null ? mine - slp : null;
+      return `<tr><td>${esc(metric(k))}</td><td>${f3(mine)}</td><td><b>${f3(slp)}</b>${sl.results[k].trap ? `<span class="vm">@${sl.results[k].trap.toFixed(1)}</span>` : ''}</td>
+        <td class="${d == null ? '' : Math.abs(d) < 0.0005 ? '' : d < 0 ? 'faster' : 'slower'}">${d == null ? '–' : (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d).toFixed(3)}</td></tr>`;
+    }).join('');
+    body = `<div class="slipWrap"><img id="slipImg" class="slipThumb" alt="${t('slip.title')}" data-sact="view">
+      <div class="slipInfo">
+        ${sl.rt != null ? `<div class="slipRt"><small>${t('slip.rt')}</small><b>${sl.rt.toFixed(3)}</b></div>` : ''}
+        ${sl.dial != null ? `<div class="slipRt"><small>Dial-in</small><b>${sl.dial.toFixed(2)}</b></div>` : ''}
+        ${sl.lane != null ? `<small class="dm">${sl.lane ? t('slip.right') : t('slip.left')}</small>` : ''}
+      </div></div>
+      ${keys.length ? `<table class="splits slipTbl"><thead><tr><th></th><th>MGear</th><th>${t('slip.colSlip')}</th><th>${t('slip.colDiff')}</th></tr></thead><tbody>${rows}</tbody></table>
+        <p class="note">${t('slip.diffNote')}</p>` : `<p class="note">${t('slip.none')}</p>`}
+      <div class="slipBtns"><button class="ghost" data-sact="add">${t('slip.replace')}</button><button class="ghost danger" data-sact="del">${t('slip.del')}</button></div>`;
+  } else body = `<button class="slipAdd" data-sact="add">📷 ${t('slip.add')}</button><p class="note">${t('slip.hint')}</p>`;
+  return `<div class="slipBox"><h4 class="sub">${t('slip.title')}</h4>${body}<input type="file" id="slipFile" accept="image/*" hidden></div>`;
+}
+
+function bindSlip(el, run) {
+  const box = el.querySelector('.slipBox'); if (!box) return;
+  const file = box.querySelector('#slipFile');
+  if (run.slip && !state.slipBusy && !state.slipPick) slipGet(slipId(run)).then(b => {
+    const img = el.querySelector('#slipImg'); if (!img) return;
+    if (b) { img.src = URL.createObjectURL(b); } else img.replaceWith(Object.assign(document.createElement('p'), { className: 'note', textContent: t('slip.noImg') }));
+  });
+  box.onclick = async e => {
+    const b = e.target.closest('[data-sact],[data-slane]'); if (!b) return;
+    if (b.dataset.slane != null) { const p = state.slipPick; state.slipPick = null; saveSlip(run, p, +b.dataset.slane); return; }
+    const act = b.dataset.sact;
+    if (act === 'add') file.click();
+    if (act === 'del' && confirm(t('slip.confirmDel'))) { delete run.slip; slipDel(slipId(run)); state.onChange(); render(); }
+    if (act === 'view' && b.src) showFull(b.src);
+  };
+  file.onchange = async () => {
+    const f = file.files[0]; if (!f) return;
+    state.slipBusy = t('slip.reading'); render();
+    try {
+      const small = await shrinkImage(f);
+      await slipPut(slipId(run), small);
+      let parsed = { lanes: [] };
+      try {
+        const txt = await ocrImage(small, p => { if (state) { state.slipBusy = t('slip.reading') + ' ' + Math.round(p * 100) + '%'; const m = state.el.querySelector('.slipMsg'); if (m) m.textContent = '⏳ ' + state.slipBusy; } });
+        parsed = parseSlipText(txt);
+      } catch { /* tiada internet untuk OCR: gambar tetap disimpan */ }
+      if (!state) return;
+      state.slipBusy = null;
+      if (parsed.lanes.length > 1) { state.slipPick = parsed; render(); }
+      else saveSlip(run, parsed, 0);
+    } catch { if (state) { state.slipBusy = null; render(); } alert(t('slip.err')); }
+  };
+}
+function saveSlip(run, parsed, lane) {
+  const L = parsed.lanes[lane] || { results: {} };
+  run.slip = { at: Date.now(), lane: parsed.lanes.length > 1 ? lane : null, rt: L.rt ?? null, dial: L.dial ?? null, results: L.results || {}, date: parsed.date ?? null };
+  state.onChange(); render();
+}
+function showFull(src) {
+  const o = document.createElement('div'); o.className = 'slipFull';
+  o.innerHTML = `<img src="${src}" alt=""><button class="ghost">✕</button>`;
+  o.onclick = () => o.remove(); document.body.appendChild(o);
+}
